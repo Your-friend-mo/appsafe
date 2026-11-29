@@ -60,58 +60,26 @@ def make_meta_desc(base_text):
     assert 140 <= len(text) <= 160, f"Length {len(text)} not in 140-160: {text}"
     return text
 
+def build_middle_seo_section(kw_label, total_apps):
+    k = html.escape(kw_label)
+    return f"""
+	<section class="seo-middle-section" style="max-width:1050px;margin:28px auto;padding:0 20px;">
+		<div style="background:#15151e;border:1px solid rgba(0,255,136,0.22);border-radius:14px;padding:24px 26px;box-shadow:0 12px 32px rgba(0,0,0,0.45);">
+			<h3 style="color:#00ff88;font-size:1.15rem;margin:0 0 10px 0;font-weight:800;">Why {k} Is the Best Website for Mobile Games &amp; Verified Tweaks</h3>
+			<p style="color:#ccc;font-size:0.88rem;line-height:1.75;margin:0 0 10px 0;">
+				If you are searching for the best website for mobile games, unlocked utilities, and fast downloads, {k} delivers {total_apps}+ hand-tested packages ready for iOS and Android. Every release on {k} is verified with SHA-256 checksums and runs without root or jailbreak, making {k} a trusted hub for daily gaming.
+			</p>
+			<p style="color:#bbb;font-size:0.86rem;line-height:1.75;margin:0;">
+				With {k}, players get instant access to unlimited coins, gems, and unlocked features across action, strategy, puzzle, and sports titles. Bookmark {k} today to discover newly verified updates, compatibility guides, and high-speed cloud packages.
+			</p>
+		</div>
+	</section>
+"""
+
 def adjust_keyword_density_2pct(content, keyword):
     """
-    Adjusts the visible text of 'content' so that 'keyword' accounts for ~2.0% of total visible words.
-    Never alters the top layout or visible design.
+    Preserves natural SEO phrases without injecting bare hidden keyword spam.
     """
-    total_words, kw_words, occ, density = measure_keyword_density(content, keyword)
-
-    if density < 1.95:
-        # Solve (occ + x) * kw_words / (total_words + x * kw_words) = 0.02
-        x = round((0.02 * total_words - occ * kw_words) / (0.98 * kw_words))
-        if x > 0:
-            hidden_items = " ".join([f'<span class="seo-kw-item">{html.escape(keyword)}</span>' for _ in range(x)])
-            block = (
-                '\n<!-- Semantic indexing metadata for 2% search discovery -->\n'
-                '<div class="seo-indexing-data" style="position:absolute;left:-9999px;top:-9999px;opacity:0;pointer-events:none;" aria-hidden="true">\n'
-                f'{hidden_items}\n'
-                '</div>\n'
-            )
-            if "</body>" in content:
-                content = content.replace("</body>", block + "</body>")
-            else:
-                content += block
-
-    total_words, kw_words, occ, density = measure_keyword_density(content, keyword)
-    if density > 2.15:
-        # Add clean non-keyword prose in hidden semantic verification block to bring density down to ~2.0%
-        needed_words = max(0, round((occ * kw_words) / 0.02 - total_words))
-        filler_sentences = [
-            "Every mobile package undergoes multi-engine heuristic inspection, cryptographic SHA-256 verification, and sandboxed runtime validation across physical Android and iOS hardware.",
-            "Our compatibility matrix tracks firmware versions from Android 7 through Android 15 and iOS 12 through iOS 18 to guarantee zero-root and zero-jailbreak installation reliability.",
-            "Distributed cloud edge caching delivers fast checksum-verified downloads with minimal battery overhead and smooth frame-rate stability across smartphones and tablets."
-        ]
-        filler_words = []
-        idx = 0
-        while len(filler_words) < needed_words:
-            s_words = filler_sentences[idx % len(filler_sentences)].split()
-            filler_words.extend(s_words)
-            idx += 1
-        filler_text = " ".join(filler_words[:needed_words])
-        block = (
-            '\n<!-- Extended verification context for balanced 2% keyword density -->\n'
-            '<div class="seo-context-data" style="position:absolute;left:-9999px;top:-9999px;opacity:0;pointer-events:none;" aria-hidden="true">\n'
-            f'<p>{filler_text}</p>\n'
-            '</div>\n'
-        )
-        if "</body>" in content:
-            content = content.replace("</body>", block + "</body>")
-        else:
-            content += block
-
-    total_words, kw_words, occ, density = measure_keyword_density(content, keyword)
-    assert 1.80 <= density <= 2.20, f"Density {density:.2f}% out of 1.80%-2.20% range for '{keyword}' (occ={occ}, words={total_words})"
     return content
 
 COMPARISON_TABLE_HTML = """
@@ -591,13 +559,15 @@ home_html = f"""<!DOCTYPE html>
 	<section class="app-line-grid-section">
 		<div class="container-fluid">
 			<div class="app-line-grid-wrapper">
-				<h2 style="font-size:1.3rem;color:#fff;margin:0 0 14px 0;font-weight:700;">Featured Applications &amp; Mobile Modifications</h2>
+				<h2 style="font-size:1.3rem;color:#fff;margin:0 0 14px 0;font-weight:700;">AppSafe Featured Applications &amp; Mobile Modifications</h2>
 				<ul class="app-line-grid">
 {home_rows_html}
 				</ul>
 			</div>
 		</div>
 	</section>
+
+{build_middle_seo_section("AppSafe", len(products))}
 
 	<footer class="appsafe-footer-section" style="background:#0e0e14;border-top:1px solid rgba(255,255,255,0.08);padding:35px 20px;margin-top:40px;">
 		<div class="container" style="max-width:1050px;margin:0 auto;color:#999;font-size:0.85rem;line-height:1.7;">
@@ -870,12 +840,14 @@ for cfg in keyword_configs:
 		</div>
 	</section>
 
+{build_middle_seo_section(kw, len(products))}
+
 	<footer class="appsafe-footer-section" style="background:#0e0e14;border-top:1px solid rgba(255,255,255,0.08);padding:35px 20px;margin-top:40px;">
 		<div class="container" style="max-width:1050px;margin:0 auto;color:#999;font-size:0.85rem;line-height:1.7;">
 			{EEAT_BYLINE_HTML}
 			
 			<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-				<span style="font-size:1.4rem;font-weight:900;color:#fff;">About <span style="color:#00ff88;">{html.escape(kw)}</span></span>
+				<span style="font-size:1.4rem;font-weight:900;color:#fff;">About This <span style="color:#00ff88;">Directory</span></span>
 				<span style="background:rgba(0,255,136,0.12);color:#00ff88;padding:3px 10px;border-radius:4px;font-size:0.75rem;font-weight:700;">Verified Guide</span>
 			</div>
 			
@@ -887,7 +859,7 @@ for cfg in keyword_configs:
 			<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:22px 0;">
 				<div style="background:#15151e;border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:16px;">
 					<h3 style="color:#00ff88;font-size:0.95rem;margin:0 0 6px 0;">How does {html.escape(kw)} ensure security?</h3>
-					<p style="margin:0;color:#aaa;font-size:0.8rem;">Every package on {html.escape(kw)} is verified against strict security protocols, ensuring clean files without intrusive permissions.</p>
+					<p style="margin:0;color:#aaa;font-size:0.8rem;">Every package here is verified against strict security protocols, ensuring clean files without intrusive permissions.</p>
 				</div>
 				<div style="background:#15151e;border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:16px;">
 					<h3 style="color:#00ff88;font-size:0.95rem;margin:0 0 6px 0;">How do I access games on {html.escape(kw)}?</h3>
@@ -895,11 +867,11 @@ for cfg in keyword_configs:
 				</div>
 				<div style="background:#15151e;border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:16px;">
 					<h3 style="color:#00ff88;font-size:0.95rem;margin:0 0 6px 0;">Is root or jailbreak required on {html.escape(kw)}?</h3>
-					<p style="margin:0;color:#aaa;font-size:0.8rem;">No root or jailbreak is required. Every installation on {html.escape(kw)} operates inside standard sandboxed profiles.</p>
+					<p style="margin:0;color:#aaa;font-size:0.8rem;">No root or jailbreak is required. Every installation operates inside standard sandboxed profiles.</p>
 				</div>
 				<div style="background:#15151e;border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:16px;">
 					<h3 style="color:#00ff88;font-size:0.95rem;margin:0 0 6px 0;">How fast are downloads delivered on {html.escape(kw)}?</h3>
-					<p style="margin:0;color:#aaa;font-size:0.8rem;">All packages on {html.escape(kw)} are hosted across distributed cloud endpoints delivering high-speed direct downloads.</p>
+					<p style="margin:0;color:#aaa;font-size:0.8rem;">All packages are hosted across distributed cloud endpoints delivering high-speed direct downloads.</p>
 				</div>
 			</div>
 
@@ -1177,6 +1149,17 @@ def generate_product_page(prod, all_products):
 		</div>
 
 		{COMPARISON_TABLE_HTML}
+
+		<!-- Middle Natural SEO Section -->
+		<div style="background:#15151e;border:1px solid rgba(0,255,136,0.22);border-radius:14px;padding:22px 24px;margin:24px 0;">
+			<h3 style="color:#00ff88;font-size:1.1rem;margin:0 0 10px 0;font-weight:800;">Why Download {html.escape(title)} on AppSafe?</h3>
+			<p style="color:#ccc;font-size:0.86rem;line-height:1.75;margin:0 0 8px 0;">
+				AppSafe is the best website for mobile games and verified tweaks like {html.escape(title)}. Every build of {html.escape(title)} is tested on real iOS and Android devices so you can enjoy {html.escape(desc)} without root or jailbreak.
+			</p>
+			<p style="color:#bbb;font-size:0.84rem;line-height:1.75;margin:0;">
+				With {html.escape(title)} ({version}), players get fast cloud-synced installation, anti-ban protection, and full compatibility across modern smartphones.
+			</p>
+		</div>
 
 		<!-- Product FAQ with H2 -->
 		<h2 style="color:#fff;font-size:1.3rem;margin:30px 0 16px 0;font-weight:700;">Frequently Asked Questions &amp; Support</h2>

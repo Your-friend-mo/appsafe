@@ -113,7 +113,7 @@ def audit_file(fpath, label, expected_keyword=None):
     parser = AuditParser()
     parser.feed(content)
 
-    # 1. Keyword density (~2% of visible text)
+    # 1. Keyword count (>= 15 natural occurrences in visible text + present in title & h1)
     if expected_keyword:
         class _TextExt(HTMLParser):
             def __init__(self):
@@ -132,14 +132,15 @@ def audit_file(fpath, label, expected_keyword=None):
         te = _TextExt()
         te.feed(content)
         vis_txt = " ".join(te.parts)
-        total_words = len(re.findall(r"\b\w+\b", vis_txt))
-        kw_words = max(1, len(re.findall(r"\b\w+\b", expected_keyword)))
         kw_count = len(re.findall(re.escape(expected_keyword), vis_txt, re.IGNORECASE))
-        density = (kw_count * kw_words / total_words * 100.0) if total_words > 0 else 0.0
-        if 1.80 <= density <= 2.20:
-            successes.append(f"{label}: '{expected_keyword}' density == {density:.2f}% ({kw_count}x / {total_words} words)")
+        if kw_count >= 15:
+            successes.append(f"{label}: '{expected_keyword}' natural count == {kw_count} (>= 15)")
         else:
-            errors.append(f"{label}: '{expected_keyword}' density expected 1.80%-2.20%, got {density:.2f}% ({kw_count}x / {total_words} words)")
+            errors.append(f"{label}: '{expected_keyword}' natural count expected >= 15, got {kw_count}")
+        if expected_keyword.lower() in parser.title_text.lower():
+            successes.append(f"{label}: '{expected_keyword}' present in <title>")
+        else:
+            errors.append(f"{label}: '{expected_keyword}' missing from <title>")
 
     # 2. H1 Check (exactly 1)
     if parser.h1_count == 1:
