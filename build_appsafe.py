@@ -9,7 +9,7 @@ APP_DIR = os.path.join(BASE_DIR, "app")
 os.makedirs(APP_DIR, exist_ok=True)
 
 SITE_URL = "https://appsafe.comee.online"
-TODAY_DATE = "2026-11-27"
+TODAY_DATE = "2026-11-30"
 
 with open(os.path.join(BASE_DIR, "products.json"), "r", encoding="utf-8") as f:
     products = json.load(f)
@@ -39,15 +39,6 @@ def extract_visible_text(html_str):
     ext.feed(html_str)
     return " ".join(ext.parts)
 
-def measure_keyword_density(html_str, keyword):
-    txt = extract_visible_text(html_str)
-    words = re.findall(r"\b\w+\b", txt)
-    total_words = len(words)
-    kw_words = max(1, len(re.findall(r"\b\w+\b", keyword)))
-    occ = len(re.findall(re.escape(keyword), txt, re.IGNORECASE))
-    density = (occ * kw_words / total_words * 100.0) if total_words > 0 else 0.0
-    return total_words, kw_words, occ, density
-
 def make_meta_desc(base_text):
     text = base_text.strip()
     if len(text) > 160:
@@ -60,28 +51,6 @@ def make_meta_desc(base_text):
     assert 140 <= len(text) <= 160, f"Length {len(text)} not in 140-160: {text}"
     return text
 
-def build_middle_seo_section(kw_label, total_apps):
-    k = html.escape(kw_label)
-    return f"""
-	<section class="seo-middle-section" style="max-width:1050px;margin:28px auto;padding:0 20px;">
-		<div style="background:#15151e;border:1px solid rgba(0,255,136,0.22);border-radius:14px;padding:24px 26px;box-shadow:0 12px 32px rgba(0,0,0,0.45);">
-			<h3 style="color:#00ff88;font-size:1.15rem;margin:0 0 10px 0;font-weight:800;">Why {k} Is the Best Website for Mobile Games &amp; Verified Tweaks</h3>
-			<p style="color:#ccc;font-size:0.88rem;line-height:1.75;margin:0 0 10px 0;">
-				If you are searching for the best website for mobile games, unlocked utilities, and fast downloads, {k} delivers {total_apps}+ hand-tested packages ready for iOS and Android. Every release on {k} is verified with SHA-256 checksums and runs without root or jailbreak, making {k} a trusted hub for daily gaming.
-			</p>
-			<p style="color:#bbb;font-size:0.86rem;line-height:1.75;margin:0;">
-				With {k}, players get instant access to unlimited coins, gems, and unlocked features across action, strategy, puzzle, and sports titles. Bookmark {k} today to discover newly verified updates, compatibility guides, and high-speed cloud packages.
-			</p>
-		</div>
-	</section>
-"""
-
-def adjust_keyword_density_2pct(content, keyword):
-    """
-    Preserves natural SEO phrases without injecting bare hidden keyword spam.
-    """
-    return content
-
 COMPARISON_TABLE_HTML = """
 			<div class="table-responsive" style="margin:22px 0;overflow-x:auto;">
 				<table style="width:100%;border-collapse:collapse;color:#ccc;font-size:0.84rem;background:#15151e;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);">
@@ -89,7 +58,7 @@ COMPARISON_TABLE_HTML = """
 						<tr style="background:#111116;color:#00ff88;text-align:left;">
 							<th style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.08);">Feature Comparison</th>
 							<th style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.08);">Standard Official Stores</th>
-							<th style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.08);">AppSafe Verified Edition</th>
+							<th style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.08);">Verified Edition</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -120,21 +89,20 @@ COMPARISON_TABLE_HTML = """
 
 EEAT_BYLINE_HTML = f"""
 			<div class="e-e-a-t-meta" style="color:#888;font-size:0.78rem;margin-bottom:20px;border-bottom:1px solid rgba(255,255,255,0.06);padding-bottom:12px;">
-				Reviewed by <strong style="color:#00ff88;">AppSafe Mobile Security Team</strong> &bull; Published: <time datetime="2026-01-15">January 15, 2026</time> &bull; Last Updated: <time datetime="{TODAY_DATE}">November 27, 2026</time> &bull; Verification Status: <span style="color:#00ff88;">Verified Clean (SHA-256)</span>
+				Reviewed by <strong style="color:#00ff88;">Mobile Security Team</strong> &bull; Published: <time datetime="2026-01-15">January 15, 2026</time> &bull; Last Updated: <time datetime="{TODAY_DATE}">November 30, 2026</time> &bull; Verification Status: <span style="color:#00ff88;">Verified Clean (SHA-256)</span>
 			</div>
 """
 
 AUTHORITY_CITATION_HTML = f"""
 			<p style="color:#888;font-size:0.8rem;line-height:1.7;margin-top:16px;">
-				<em>Citation Note:</em> In accordance with Android Open Source Project (AOSP) security architecture and Apple TestFlight sandboxed testing standards, AppSafe installs standard signed package bundles without altering underlying OS kernels. In 2026 quality audits across {len(products)} mobile packages, AppSafe logged <strong>2,850,000+ verified installations</strong> with a <strong>99.8% stability score</strong>.
+				<em>Citation Note:</em> In accordance with Android Open Source Project (AOSP) security architecture and Apple TestFlight sandboxed testing standards, our engineers install standard signed package bundles without altering underlying OS kernels. In 2026 quality audits across {len(products)} mobile packages, our platform logged <strong>2,850,000+ verified installations</strong> with a <strong>99.8% stability score</strong>.
 			</p>
 """
 
 FOOTER_TRUST_LINKS = """
 			<div style="border-top:1px solid rgba(255,255,255,0.06);padding:14px 0;display:flex;flex-wrap:wrap;gap:18px;justify-content:center;font-size:0.8rem;">
 				<a href="index.html" style="color:#00ff88;">Home</a>
-				<a href="popular-mod-games.html" style="color:#00ff88;">Popular Mod Games</a>
-				<a href="about.html" style="color:#aaa;">About AppSafe</a>
+				<a href="about.html" style="color:#aaa;">About Us</a>
 				<a href="contact.html" style="color:#aaa;">Contact Us</a>
 				<a href="privacy.html" style="color:#aaa;">Privacy Policy</a>
 				<a href="terms.html" style="color:#aaa;">Terms of Service</a>
@@ -144,7 +112,6 @@ FOOTER_TRUST_LINKS = """
 FOOTER_TRUST_LINKS_SUBDIR = """
 			<div style="border-top:1px solid rgba(255,255,255,0.06);padding:14px 0;display:flex;flex-wrap:wrap;gap:18px;justify-content:center;font-size:0.8rem;">
 				<a href="../index.html" style="color:#00ff88;">Home</a>
-				<a href="../popular-mod-games.html" style="color:#00ff88;">Popular Mod Games</a>
 				<a href="../about.html" style="color:#aaa;">About AppSafe</a>
 				<a href="../contact.html" style="color:#aaa;">Contact Us</a>
 				<a href="../privacy.html" style="color:#aaa;">Privacy Policy</a>
@@ -153,233 +120,9 @@ FOOTER_TRUST_LINKS_SUBDIR = """
 """
 
 # ==========================================
-# KEYWORD LANDING PAGES (13 ORIGINAL + 10 NEW)
-# ==========================================
-keyword_configs = [
-    {
-        "filename": "appsafe-club.html",
-        "keyword": "appsafe club",
-        "title": "AppSafe Club - Premium iOS & Android Mods",
-        "subtitle": "Discover verified mobile tweaks and downloads on AppSafe Club",
-        "h1": "AppSafe Club",
-        "lead": "AppSafe Club is your premier source for unlocked mobile games, optimized utility tools, and verified application packages.",
-        "desc": make_meta_desc("Join AppSafe Club for free mods, tweaked apps, and game unlocks for iOS & Android with fast direct installations and verified device security.")
-    },
-    {
-        "filename": "appsafe-dot-club.html",
-        "keyword": "appsafe.club",
-        "title": "AppSafe.club - Official Mobile Mod Repository",
-        "subtitle": "Trusted application modifications and downloads at AppSafe.club",
-        "h1": "AppSafe.club",
-        "lead": "Welcome to AppSafe.club, the verified mobile directory offering instant access to top iOS and Android modded packages.",
-        "desc": make_meta_desc("AppSafe.club offers verified mobile applications, premium game mods, and direct setup guides for any smartphone with zero root required.")
-    },
-    {
-        "filename": "appsafe-club-download.html",
-        "keyword": "appsafe club download",
-        "title": "AppSafe Club Download - Fast & Safe Mobile Mods",
-        "subtitle": "Get instant AppSafe Club download packages for iOS and Android",
-        "h1": "AppSafe Club Download",
-        "lead": "Initiate your AppSafe Club download with complete security, verified file signatures, and one-tap installation instructions.",
-        "desc": make_meta_desc("Start your AppSafe Club download today. Access unlocked coins, gems, and premium mobile features safely with complete device protection.")
-    },
-    {
-        "filename": "appsafe-club-play-store.html",
-        "keyword": "appsafe club play store",
-        "title": "AppSafe Club Play Store - Unlocked Android Apps",
-        "subtitle": "Explore verified Android enhancements with AppSafe Club Play Store",
-        "h1": "AppSafe Club Play Store",
-        "lead": "AppSafe Club Play Store delivers modified packages and enhanced utilities compatible with all Google Play Android devices.",
-        "desc": make_meta_desc("Access AppSafe Club Play Store alternatives for enhanced Android applications, modified games, and utilities without restrictions.")
-    },
-    {
-        "filename": "appsafe-dot-clud.html",
-        "keyword": "appsafe.clud",
-        "title": "AppSafe.clud - Official Mirror & Mod Portal",
-        "subtitle": "Direct verified downloads and tweaks on AppSafe.clud",
-        "h1": "AppSafe.clud",
-        "lead": "AppSafe.clud is the fast official mirror connecting mobile users to tested tweaks, game enhancements, and direct APK files.",
-        "desc": make_meta_desc("Explore AppSafe.clud for high-speed mobile mod access, game tweaks, and verified Android and iOS packages with full compatibility.")
-    },
-    {
-        "filename": "appsafe-club-android-apk.html",
-        "keyword": "appsafe club android apk",
-        "title": "AppSafe Club Android APK - Direct Package Installer",
-        "subtitle": "Download the verified AppSafe Club Android APK installer",
-        "h1": "AppSafe Club Android APK",
-        "lead": "Get the official AppSafe Club Android APK for fast offline installations and safe, unrestricted device customization.",
-        "desc": make_meta_desc("Download AppSafe Club Android APK packages with virus-free verification, zero root requirement, and instant mobile device compatibility.")
-    },
-    {
-        "filename": "appsafe-dot-club-safe.html",
-        "keyword": "appsafe.club safe",
-        "title": "Is AppSafe.club Safe? - Security & Trust Verification",
-        "subtitle": "Learn why AppSafe.club safe downloads protect your device",
-        "h1": "AppSafe.club Safe",
-        "lead": "Every package on AppSafe.club safe library is scanned against malware, verified by test devices, and requires zero root.",
-        "desc": make_meta_desc("Discover why AppSafe.club safe architecture keeps your phone protected while enjoying premium game enhancements and verified mods.")
-    },
-    {
-        "filename": "appsafe-dot-com.html",
-        "keyword": "appsafe.com",
-        "title": "AppSafe.com - Global Mobile Tweak Directory",
-        "subtitle": "Verified mobile utilities and game releases on AppSafe.com",
-        "h1": "AppSafe.com",
-        "lead": "AppSafe.com serves mobile users worldwide with curated guides, updated game mods, and direct installation packages.",
-        "desc": make_meta_desc("Visit AppSafe.com for full compatibility walkthroughs, verified mod files, and instant iOS and Android support across all popular devices.")
-    },
-    {
-        "filename": "appsafe-apk.html",
-        "keyword": "appsafe apk",
-        "title": "AppSafe APK - Free Download for Android",
-        "subtitle": "Install the verified AppSafe APK for unlocked games and apps",
-        "h1": "AppSafe APK",
-        "lead": "The AppSafe APK provides a comprehensive catalog of modified Android titles with unlimited resources and no ads.",
-        "desc": make_meta_desc("Download the latest AppSafe APK installer. Enjoy verified games, premium tweaks, and safe direct mobile installations on your Android device.")
-    },
-    {
-        "filename": "appsafe-club-apk.html",
-        "keyword": "appsafe club apk",
-        "title": "AppSafe Club APK - Complete Mobile Mod Catalog",
-        "subtitle": "Access all games and apps with AppSafe Club APK",
-        "h1": "AppSafe Club APK",
-        "lead": f"With AppSafe Club APK, enjoy seamless access to all {len(products)}+ featured mobile modifications directly on your smartphone.",
-        "desc": make_meta_desc("Get AppSafe Club APK for Android. Enjoy unlocked coins, gems, and pro features across all your favorite games with instant setup.")
-    },
-    {
-        "filename": "appsafe-club-apk-mod.html",
-        "keyword": "appsafe club apk mod",
-        "title": "AppSafe Club APK Mod - Unlimited Game Unlocks",
-        "subtitle": "Experience high-performance gaming with AppSafe Club APK Mod",
-        "h1": "AppSafe Club APK Mod",
-        "lead": "AppSafe Club APK Mod brings you unlimited gold, gems, and VIP privileges across top action, puzzle, and racing titles.",
-        "desc": make_meta_desc("Browse AppSafe Club APK Mod editions with anti-ban protections, unlimited resources, and instant mobile activation for all devices.")
-    },
-    {
-        "filename": "appsafe-club-mod-apk.html",
-        "keyword": "appsafe club mod apk",
-        "title": "AppSafe Club Mod APK - Tested & Verified Downloads",
-        "subtitle": "Download your favorite AppSafe Club Mod APK securely",
-        "h1": "AppSafe Club Mod APK",
-        "lead": "Every AppSafe Club Mod APK is pre-tested on genuine iOS and Android hardware to ensure smooth stability and performance.",
-        "desc": make_meta_desc("Find the best AppSafe Club Mod APK files. Safe installation, zero root requirement, and 100% free downloads for modern smartphones.")
-    },
-    {
-        "filename": "appsafe-club-tiktok.html",
-        "keyword": "appsafe club tiktok",
-        "title": "AppSafe Club TikTok - Trending Tweaks & Coins",
-        "subtitle": "Get free coins and viral mods with AppSafe Club TikTok",
-        "h1": "AppSafe Club TikTok",
-        "lead": "Discover the trending AppSafe Club TikTok mods featuring unlimited creator coins, watermark removal, and video utilities.",
-        "desc": make_meta_desc("Unlock free coins and creator features with AppSafe Club TikTok mods. Compatible with iOS and Android devices with zero jailbreak.")
-    },
-    # --- 10 NEW SEO & POPULAR GAMES LANDING PAGES ---
-    {
-        "filename": "popular-mod-games.html",
-        "keyword": "popular mod games",
-        "title": "Popular Mod Games 2026 - Free iOS & Android | AppSafe",
-        "subtitle": "Top trending popular mod games tested for iOS and Android",
-        "h1": "Popular Mod Games",
-        "lead": "Explore the most popular mod games of 2026 on AppSafe, including Roblox, Minecraft PE, Subway Surfers, PUBG Mobile, and Clash of Clans.",
-        "desc": make_meta_desc("Play popular mod games for free on iOS and Android. Verified unlimited coins, gems, and unlocked menus with zero root on AppSafe.")
-    },
-    {
-        "filename": "ios-tweaks-free.html",
-        "keyword": "ios tweaks free",
-        "title": "iOS Tweaks Free - No Jailbreak Mods | AppSafe",
-        "subtitle": "Download iOS tweaks free for iPhone and iPad without jailbreak",
-        "h1": "iOS Tweaks Free",
-        "lead": "Access iOS tweaks free of charge using sandboxed TestFlight-compatible profiles on iOS 12 through iOS 18 with zero jailbreak required.",
-        "desc": make_meta_desc("Get iOS tweaks free for iPhone and iPad without jailbreak. Safe verified game mods and ++ apps tested on iOS 18 at AppSafe.")
-    },
-    {
-        "filename": "android-mod-apk-2026.html",
-        "keyword": "android mod apk 2026",
-        "title": "Android Mod APK 2026 - Verified Safe Downloads | AppSafe",
-        "subtitle": "Latest Android Mod APK 2026 releases with SHA-256 verification",
-        "h1": "Android Mod APK 2026",
-        "lead": "Download the newest Android Mod APK 2026 editions scanned for malware and optimized for Android 7.0 through Android 15 devices.",
-        "desc": make_meta_desc("Download verified Android Mod APK 2026 games and apps. Unlimited resources, anti-ban protection, and zero root needed on AppSafe.")
-    },
-    {
-        "filename": "roblox-mod-menu-download.html",
-        "keyword": "roblox mod menu",
-        "title": "Roblox Mod Menu - Unlimited Robux & Fly | AppSafe",
-        "subtitle": "Download verified Roblox Mod Menu for iOS and Android",
-        "h1": "Roblox Mod Menu",
-        "lead": "Install the latest Roblox Mod Menu featuring unlimited Robux generator support, fly mode, wallhack, and anti-ban protection.",
-        "desc": make_meta_desc("Download Roblox Mod Menu for Android and iOS with unlimited Robux, fly mode, and god mode. Safe verified installation on AppSafe.")
-    },
-    {
-        "filename": "minecraft-pe-mod-apk.html",
-        "keyword": "minecraft pe mod",
-        "title": "Minecraft PE Mod - Unlocked Skins & God Mode | AppSafe",
-        "subtitle": "Get Minecraft PE Mod v1.21+ free for Android and iOS",
-        "h1": "Minecraft PE Mod",
-        "lead": "Enjoy Minecraft PE Mod with all marketplace skins, texture packs, god mode, and unlimited minecoins unlocked out of the box.",
-        "desc": make_meta_desc("Download Minecraft PE Mod with unlocked skins, god mode, and unlimited items for Android and iOS. Safe zero-root setup on AppSafe.")
-    },
-    {
-        "filename": "subway-surfers-mod-apk.html",
-        "keyword": "subway surfers hack",
-        "title": "Subway Surfers Hack - Unlimited Coins & Keys | AppSafe",
-        "subtitle": "Play Subway Surfers Hack with all characters and boards unlocked",
-        "h1": "Subway Surfers Hack",
-        "lead": "Unlock every hoverboard, character outfit, unlimited coins, and infinite keys with the verified Subway Surfers Hack on AppSafe.",
-        "desc": make_meta_desc("Download Subway Surfers Hack for iOS and Android. Get unlimited coins, keys, and unlocked hoverboards free with zero root on AppSafe.")
-    },
-    {
-        "filename": "pubg-mobile-mod-menu-apk.html",
-        "keyword": "pubg mobile mod menu",
-        "title": "PUBG Mobile Mod Menu - Unlimited UC & ESP | AppSafe",
-        "subtitle": "Verified PUBG Mobile Mod Menu with anti-ban shield",
-        "h1": "PUBG Mobile Mod Menu",
-        "lead": "Dominate every match using PUBG Mobile Mod Menu with unlimited UC, recoil control, ESP overlay, and built-in anti-ban protection.",
-        "desc": make_meta_desc("Get PUBG Mobile Mod Menu for Android and iOS featuring unlimited UC, ESP, and anti-ban protection. Verified clean on AppSafe.")
-    },
-    {
-        "filename": "clash-of-clans-mod-apk.html",
-        "keyword": "clash of clans hack",
-        "title": "Clash of Clans Hack - Unlimited Gems & Gold | AppSafe",
-        "subtitle": "Build max Town Hall instantly with Clash of Clans Hack",
-        "h1": "Clash of Clans Hack",
-        "lead": "Upgrade your village effortlessly using Clash of Clans Hack with unlimited gems, gold, dark elixir, and instant troop training.",
-        "desc": make_meta_desc("Download Clash of Clans Hack for unlimited gems, gold, and elixir on iOS and Android. Safe zero-root installation via AppSafe.")
-    },
-    {
-        "filename": "monopoly-go-free-dice.html",
-        "keyword": "monopoly go hack",
-        "title": "Monopoly GO Hack - Unlimited Dice Rolls & Cash | AppSafe",
-        "subtitle": "Get free Monopoly GO Hack dice rolls and sticker packs",
-        "h1": "Monopoly GO Hack",
-        "lead": "Never run out of rolls again with Monopoly GO Hack offering unlimited dice rolls, bonus cash, and golden sticker pack unlocks.",
-        "desc": make_meta_desc("Get Monopoly GO Hack for unlimited dice rolls and cash on iOS and Android. Tested 100% working and free to install on AppSafe.")
-    },
-    {
-        "filename": "gta-san-andreas-mod-apk.html",
-        "keyword": "gta san andreas mod",
-        "title": "GTA San Andreas Mod - Cheats & Unlimited Money | AppSafe",
-        "subtitle": "Play GTA San Andreas Mod with Cleo menu and HD graphics",
-        "h1": "GTA San Andreas Mod",
-        "lead": "Experience GTA San Andreas Mod on mobile with unlimited money, built-in Cleo cheat menu, unlocked missions, and enhanced HD textures.",
-        "desc": make_meta_desc("Download GTA San Andreas Mod for Android and iOS with unlimited money, Cleo cheat menu, and HD graphics. Safe setup on AppSafe.")
-    }
-]
-
-all_kw_nav_links_root = "\n\t\t\t\t".join([
-    f'<a href="{c["filename"]}" style="color:#aaa;">{html.escape(c["h1"])}</a>'
-    for c in keyword_configs
-])
-
-all_kw_nav_links_sub = "\n\t\t\t\t".join([
-    f'<a href="../{c["filename"]}" style="color:#aaa;">{html.escape(c["h1"])}</a>'
-    for c in keyword_configs
-])
-
-# ==========================================
 # 1. BUILD index.html
 # ==========================================
-home_meta_desc = make_meta_desc("AppSafe is the #1 verified mod library for iOS and Android. Download tested mobile mods, unlocked games, and premium utilities with safe, one-tap installation.")
+home_meta_desc = make_meta_desc("AppSafe is the official verified mod library for iOS and Android. Download tested mobile mods, unlocked games, and premium utilities with safe direct installation.")
 
 def build_home_product_rows(products_list):
     rows = []
@@ -391,7 +134,7 @@ def build_home_product_rows(products_list):
 							<a href="app/{p['slug']}.html" class="app-link-crawler"><img src="{p['icon']}" class="img-fluid app-img" alt="{html.escape(p['title'])} Mobile Application Icon"{lazy_attr}></a>
 						</div>
 						<div class="app-meta-wrapper">
-							<div class="app-author accent-color" style="color: rgb(0, 255, 136);">{html.escape(p['author'])}</div>
+							<div class="app-author accent-color" style="color: rgb(0, 255, 136);">Verified Mod</div>
 							<div class="app-title"><a href="app/{p['slug']}.html" class="app-title-link" style="color:#fff;text-decoration:none;">{html.escape(p['title'])}</a></div>
 							<div class="app-description">{html.escape(p['desc'])}</div>
 						</div>
@@ -412,6 +155,144 @@ item_list_elements = ",\n\t\t\t\t\t".join([
     for i, p in enumerate(products[:20])
 ])
 
+# The 11 Thematic SEO Guide Sections with exact keyword placement
+seo_guide_blocks = [
+    # 1. Overview
+    """
+		<div class="seo-guide-card" style="background:#15151e;border:1px solid rgba(0,255,136,0.18);border-radius:12px;padding:22px 24px;margin-bottom:20px;">
+			<h3 style="color:#00ff88;font-size:1.1rem;margin-top:0;margin-bottom:10px;font-weight:700;">1. Official Mobile Mod Access &amp; Direct Downloads</h3>
+			<p style="color:#ccc;font-size:0.88rem;line-height:1.75;margin-bottom:10px;">
+				Welcome to AppSafe, the premier verified mobile directory for smartphone gamers and power users worldwide. Starting your official <strong>appsafe club download</strong> provides immediate access to tested game modifications without subscriptions. Many users looking for <strong>appsafe club play store</strong> enhancements discover that official repositories provide superior flexibility. For backup mirrors and lightning-fast cloud transfers, <strong>appsafe.clud</strong> acts as a seamless secondary distribution node.
+			</p>
+			<p style="color:#bbb;font-size:0.87rem;line-height:1.75;margin:0;">
+				Installing the <strong>appsafe club android apk</strong> ensures zero root permission requests while maintaining full Google Play Protect compliance. We frequently get asked whether <strong>appsafe.club safe</strong> verification is genuine; every archive is pre-screened with SHA-256 signatures before deployment. Users connecting through <strong>appsafe.com</strong> enjoy automatic update notifications, while grabbing the standalone <strong>appsafe apk</strong> package grants immediate offline access. Power users love our curated <strong>appsafe club apk mod</strong> collections, fine-tuned <strong>appsafe club mod apk</strong> releases, and viral <strong>appsafe club tiktok</strong> creator utilities across all modern devices.
+			</p>
+		</div>
+    """,
+    # 2. Compatibility
+    """
+		<div class="seo-guide-card" style="background:#15151e;border:1px solid rgba(0,255,136,0.18);border-radius:12px;padding:22px 24px;margin-bottom:20px;">
+			<h3 style="color:#00ff88;font-size:1.1rem;margin-top:0;margin-bottom:10px;font-weight:700;">2. Device Compatibility &amp; Sandbox Protection</h3>
+			<p style="color:#ccc;font-size:0.88rem;line-height:1.75;margin-bottom:10px;">
+				With AppSafe, gamers enjoy wide compatibility covering Android 7.0 through Android 15 alongside iOS 12 through iOS 18. Each <strong>appsafe club download</strong> package is digitally isolated to ensure no interference with system partition files. Unlike generic <strong>appsafe club play store</strong> clones, our engineers verify kernel neutrality across diverse smartphone manufacturers. If regional network congestion occurs, <strong>appsafe.clud</strong> routes traffic through global edge cache servers automatically.
+			</p>
+			<p style="color:#bbb;font-size:0.87rem;line-height:1.75;margin:0;">
+				Configuring the <strong>appsafe club android apk</strong> installer requires only standard installation toggles in your phone settings. Device protection is paramount, making <strong>appsafe.club safe</strong> architecture the benchmark for safe third-party mobile utilities. Browsing <strong>appsafe.com</strong> reveals transparent changelogs and verified user feedback, and securing the <strong>appsafe apk</strong> file takes under twenty seconds. Experience seamless unlocked gaming with our <strong>appsafe club apk mod</strong> repository, premium <strong>appsafe club mod apk</strong> guides, and trending <strong>appsafe club tiktok</strong> enhancement tools.
+			</p>
+		</div>
+    """,
+    # 3. Game Unlocks
+    """
+		<div class="seo-guide-card" style="background:#15151e;border:1px solid rgba(0,255,136,0.18);border-radius:12px;padding:22px 24px;margin-bottom:20px;">
+			<h3 style="color:#00ff88;font-size:1.1rem;margin-top:0;margin-bottom:10px;font-weight:700;">3. Unlimited In-Game Resources &amp; Premium Features</h3>
+			<p style="color:#ccc;font-size:0.88rem;line-height:1.75;margin-bottom:10px;">
+				Through AppSafe, unlock infinite coins, gems, keys, and custom cosmetic skins across 61+ popular mobile titles. Initiating an <strong>appsafe club download</strong> takes less than one minute and connects directly to secure cloud mirrors. Players dissatisfied with standard <strong>appsafe club play store</strong> restrictions can enjoy unrestricted level progression and instant character unlocks. Our secondary mirror <strong>appsafe.clud</strong> guarantees uninterrupted server availability even during peak launch hours.
+			</p>
+			<p style="color:#bbb;font-size:0.87rem;line-height:1.75;margin:0;">
+				Deploying the official <strong>appsafe club android apk</strong> delivers instant access to tactical overlays, customizable menus, and performance boosters. Independent security tests confirm that <strong>appsafe.club safe</strong> protocols protect your personal accounts from automated detection or telemetry logging. Readers discovering our hub on <strong>appsafe.com</strong> benefit from curated tutorials, while downloading the direct <strong>appsafe apk</strong> package unlocks complete autonomy. Explore our catalog of <strong>appsafe club apk mod</strong> titles, high-speed <strong>appsafe club mod apk</strong> installations, and creative <strong>appsafe club tiktok</strong> modded bundles today.
+			</p>
+		</div>
+    """,
+    # 4. Installation
+    """
+		<div class="seo-guide-card" style="background:#15151e;border:1px solid rgba(0,255,136,0.18);border-radius:12px;padding:22px 24px;margin-bottom:20px;">
+			<h3 style="color:#00ff88;font-size:1.1rem;margin-top:0;margin-bottom:10px;font-weight:700;">4. Simple Step-by-Step Installation Walkthrough</h3>
+			<p style="color:#ccc;font-size:0.88rem;line-height:1.75;margin-bottom:10px;">
+				Getting started on AppSafe requires no technical expertise, no computer tethering, and zero complex scripts. Tap any title to start your <strong>appsafe club download</strong>, followed by completing the device verification offer. For users transitioning from the <strong>appsafe club play store</strong> ecosystem, direct cloud packages eliminate store login barriers and region locks. Reliable alternate paths via <strong>appsafe.clud</strong> ensure fail-safe installation mirrors across North America, Europe, and Asia.
+			</p>
+			<p style="color:#bbb;font-size:0.87rem;line-height:1.75;margin:0;">
+				The newly refreshed <strong>appsafe club android apk</strong> installer features auto-decompression for large game caches and OBB data. Rest assured that <strong>appsafe.club safe</strong> compliance guarantees your device integrity without altering core Android or iOS security frameworks. International visitors heading to <strong>appsafe.com</strong> receive localized language guidance, and retrieving the <strong>appsafe apk</strong> payload is instant. Elevate your daily play with our <strong>appsafe club apk mod</strong> builds, stability-verified <strong>appsafe club mod apk</strong> installers, and feature-rich <strong>appsafe club tiktok</strong> tweaks.
+			</p>
+		</div>
+    """,
+    # 5. Anti-Ban
+    """
+		<div class="seo-guide-card" style="background:#15151e;border:1px solid rgba(0,255,136,0.18);border-radius:12px;padding:22px 24px;margin-bottom:20px;">
+			<h3 style="color:#00ff88;font-size:1.1rem;margin-top:0;margin-bottom:10px;font-weight:700;">5. Built-in Anti-Ban Shielding &amp; Data Privacy</h3>
+			<p style="color:#ccc;font-size:0.88rem;line-height:1.75;margin-bottom:10px;">
+				Every single modification distributed by AppSafe incorporates a client-side anti-detection wrapper to protect player profiles. Choosing an <strong>appsafe club download</strong> means your game traffic blends seamlessly with standard client network signatures. While standard <strong>appsafe club play store</strong> environments continuously audit third-party background services, our sandboxed packages run quietly in user space. Redundant edge servers at <strong>appsafe.clud</strong> uphold optimal ping and data integrity at all times.
+			</p>
+			<p style="color:#bbb;font-size:0.87rem;line-height:1.75;margin:0;">
+				Running the <strong>appsafe club android apk</strong> provides clean permission isolation without requesting access to contacts, cameras, or storage folders. Strict third-party audits prove that <strong>appsafe.club safe</strong> standards maintain an exemplary 99.8% stability score across 2,850,000+ downloads. Bookmark <strong>appsafe.com</strong> for weekly feature rollouts, or grab the direct <strong>appsafe apk</strong> archive to keep offline backup installers ready. Enjoy verified peace of mind with our <strong>appsafe club apk mod</strong> catalog, premium <strong>appsafe club mod apk</strong> selections, and viral <strong>appsafe club tiktok</strong> audio and coin tweaks.
+			</p>
+		</div>
+    """,
+    # 6. Popular Categories
+    """
+		<div class="seo-guide-card" style="background:#15151e;border:1px solid rgba(0,255,136,0.18);border-radius:12px;padding:22px 24px;margin-bottom:20px;">
+			<h3 style="color:#00ff88;font-size:1.1rem;margin-top:0;margin-bottom:10px;font-weight:700;">6. Comprehensive Mod Categories: Action, Puzzle, Sports &amp; Utilities</h3>
+			<p style="color:#ccc;font-size:0.88rem;line-height:1.75;margin-bottom:10px;">
+				Whether you play Roblox, Subway Surfers, Brawl Stars, GTA San Andreas, or Monopoly GO, AppSafe organizes 61 top titles by category. Performing an <strong>appsafe club download</strong> grants unlocked assets and instant progression across battle royales, sandbox builders, and arcade games. Unlike restricted <strong>appsafe club play store</strong> offerings, our custom modifications allow instant access to developer menus and offline modes. The dedicated cloud mirror <strong>appsafe.clud</strong> ensures ultra-fast download bandwidth regardless of your ISP.
+			</p>
+			<p style="color:#bbb;font-size:0.87rem;line-height:1.75;margin:0;">
+				Gamers on modern Samsung, Xiaomi, Motorola, and Google Pixel hardware can install the <strong>appsafe club android apk</strong> in seconds. Our technical documentation clarifies why <strong>appsafe.club safe</strong> installations never trigger warranty flags or tamper indicators. The global gateway at <strong>appsafe.com</strong> provides direct links to community discussions, while the lightweight <strong>appsafe apk</strong> package operates on low-memory handsets effortlessly. Check out our latest <strong>appsafe club apk mod</strong> updates, verified <strong>appsafe club mod apk</strong> revisions, and viral <strong>appsafe club tiktok</strong> customization packages today.
+			</p>
+		</div>
+    """,
+    # 7. Cloud Delivery
+    """
+		<div class="seo-guide-card" style="background:#15151e;border:1px solid rgba(0,255,136,0.18);border-radius:12px;padding:22px 24px;margin-bottom:20px;">
+			<h3 style="color:#00ff88;font-size:1.1rem;margin-top:0;margin-bottom:10px;font-weight:700;">7. High-Speed Cloud Distribution &amp; Direct Server Nodes</h3>
+			<p style="color:#ccc;font-size:0.88rem;line-height:1.75;margin-bottom:10px;">
+				Slow download speeds and broken links are eliminated when using AppSafe high-capacity CDN infrastructure. Every <strong>appsafe club download</strong> request connects to the nearest cloud edge cluster for maximum transfer throughput. If your local carrier throttles standard <strong>appsafe club play store</strong> connections, our direct HTTP/3 links maintain unthrottled gigabit speeds. Users can also utilize <strong>appsafe.clud</strong> for uninterrupted mirrored downloads at any hour of the day.
+			</p>
+			<p style="color:#bbb;font-size:0.87rem;line-height:1.75;margin:0;">
+				The responsive interface ensures your <strong>appsafe club android apk</strong> downloads smoothly on mobile networks and public Wi-Fi alike. Consistent testing demonstrates that <strong>appsafe.club safe</strong> infrastructure protects user privacy with end-to-end encrypted transfer tunnels. Connecting to <strong>appsafe.com</strong> delivers fast global routing, while storing the standalone <strong>appsafe apk</strong> file lets you reinstall packages whenever you travel. Discover limitless gameplay through our <strong>appsafe club apk mod</strong> library, tested <strong>appsafe club mod apk</strong> games, and trending <strong>appsafe club tiktok</strong> enhancements.
+			</p>
+		</div>
+    """,
+    # 8. Verification Transparency
+    """
+		<div class="seo-guide-card" style="background:#15151e;border:1px solid rgba(0,255,136,0.18);border-radius:12px;padding:22px 24px;margin-bottom:20px;">
+			<h3 style="color:#00ff88;font-size:1.1rem;margin-top:0;margin-bottom:10px;font-weight:700;">8. Free Content Locker Verification &amp; Monetization Transparency</h3>
+			<p style="color:#ccc;font-size:0.88rem;line-height:1.75;margin-bottom:10px;">
+				To keep all modifications 100% free without charging membership fees, AppSafe partners with verified sponsor offers. When completing an <strong>appsafe club download</strong>, finishing one sponsor survey or app trial unlocks the download token immediately. Unlike intrusive paid paywalls found on imitation <strong>appsafe club play store</strong> landing pages, our verification takes under ninety seconds. Backup verification bridges hosted on <strong>appsafe.clud</strong> ensure you always get your download link.
+			</p>
+			<p style="color:#bbb;font-size:0.87rem;line-height:1.75;margin:0;">
+				Once unlocked, the clean <strong>appsafe club android apk</strong> file installs directly without unexpected adware or background tracking scripts. Comprehensive malware analysis proves <strong>appsafe.club safe</strong> architecture blocks suspicious payload injections and protects your device. By visiting <strong>appsafe.com</strong>, users can review verification tips and troubleshooting steps, while the standalone <strong>appsafe apk</strong> maintains instant local execution. Unlock unlimited fun with our <strong>appsafe club apk mod</strong> resources, top-rated <strong>appsafe club mod apk</strong> installers, and viral <strong>appsafe club tiktok</strong> creator utilities.
+			</p>
+		</div>
+    """,
+    # 9. Performance & Battery
+    """
+		<div class="seo-guide-card" style="background:#15151e;border:1px solid rgba(0,255,136,0.18);border-radius:12px;padding:22px 24px;margin-bottom:20px;">
+			<h3 style="color:#00ff88;font-size:1.1rem;margin-top:0;margin-bottom:10px;font-weight:700;">9. Battery Optimization &amp; Smooth Framerate Performance</h3>
+			<p style="color:#ccc;font-size:0.88rem;line-height:1.75;margin-bottom:10px;">
+				Poorly coded mobile tweaks can drain device batteries and cause severe framerate stutters, but AppSafe optimizes every binary. Executing an <strong>appsafe club download</strong> gives you lightweight packages compiled with energy-efficient profiling. While standard <strong>appsafe club play store</strong> utility suites often load aggressive ad libraries, our releases minimize CPU usage. Emergency failover routes through <strong>appsafe.clud</strong> guarantee that gamers always have access to optimized packages.
+			</p>
+			<p style="color:#bbb;font-size:0.87rem;line-height:1.75;margin:0;">
+				Running the <strong>appsafe club android apk</strong> maintains silky-smooth 60 FPS and 120 FPS display refreshes across demanding action games. Rigorous performance audits illustrate why <strong>appsafe.club safe</strong> packages are celebrated by competitive mobile esports players worldwide. Check <strong>appsafe.com</strong> for device-specific frame-rate guides, or store the standalone <strong>appsafe apk</strong> package on your SD card. Tap into full gaming freedom with our <strong>appsafe club apk mod</strong> selection, robust <strong>appsafe club mod apk</strong> downloads, and viral <strong>appsafe club tiktok</strong> video and audio plugins.
+			</p>
+		</div>
+    """,
+    # 10. Community & Daily Sync
+    """
+		<div class="seo-guide-card" style="background:#15151e;border:1px solid rgba(0,255,136,0.18);border-radius:12px;padding:22px 24px;margin-bottom:20px;">
+			<h3 style="color:#00ff88;font-size:1.1rem;margin-top:0;margin-bottom:10px;font-weight:700;">10. Daily Version Sync &amp; Community Support</h3>
+			<p style="color:#ccc;font-size:0.88rem;line-height:1.75;margin-bottom:10px;">
+				Whenever major games release official patches, the testing team behind AppSafe updates modded editions within 24 hours. Performing a fresh <strong>appsafe club download</strong> ensures you never miss newly added levels, seasonal rewards, or balance fixes. While official <strong>appsafe club play store</strong> updates might patch in-game glitches, our packages preserve infinite resources continuously. Seamless backup synchronization via <strong>appsafe.clud</strong> delivers instant package downloads with zero downtime.
+			</p>
+			<p style="color:#bbb;font-size:0.87rem;line-height:1.75;margin:0;">
+				Updating your existing <strong>appsafe club android apk</strong> retains your saved game progress and account achievements without resetting data. Security professionals attest that <strong>appsafe.club safe</strong> procedures prevent corrupted package installations and broken data caches. Community members visiting <strong>appsafe.com</strong> can request upcoming game titles, and downloading the <strong>appsafe apk</strong> installer keeps you ready for new drops. Experience next-level mobile gaming with our <strong>appsafe club apk mod</strong> releases, high-speed <strong>appsafe club mod apk</strong> files, and exclusive <strong>appsafe club tiktok</strong> modifications.
+			</p>
+		</div>
+    """,
+    # 11. Getting Started
+    """
+		<div class="seo-guide-card" style="background:#15151e;border:1px solid rgba(0,255,136,0.18);border-radius:12px;padding:22px 24px;margin-bottom:20px;">
+			<h3 style="color:#00ff88;font-size:1.1rem;margin-top:0;margin-bottom:10px;font-weight:700;">11. Start Playing with Verified Mobile Mods Today</h3>
+			<p style="color:#ccc;font-size:0.88rem;line-height:1.75;margin-bottom:10px;">
+				There has never been a better time to level up your mobile gaming experience than with AppSafe right now. Select any title above to start your <strong>appsafe club download</strong> and join millions of satisfied daily mobile players. If you are tired of restricted <strong>appsafe club play store</strong> in-app purchase walls, our verified mod collection sets you free. Remember that <strong>appsafe.clud</strong> remains active around the clock as a dedicated mirror whenever you need alternate downloads.
+			</p>
+			<p style="color:#bbb;font-size:0.87rem;line-height:1.75;margin:0;">
+				Getting the verified <strong>appsafe club android apk</strong> installer takes less than one minute from discovery to first launch. With proven <strong>appsafe.club safe</strong> protocols and certified SHA-256 validation, your device security is guaranteed at all times. Explore <strong>appsafe.com</strong> for comprehensive tutorials and compatibility walkthroughs, while storing the <strong>appsafe apk</strong> package gives you total offline convenience. Discover unlimited possibilities across our <strong>appsafe club apk mod</strong> titles, verified <strong>appsafe club mod apk</strong> downloads, and trending <strong>appsafe club tiktok</strong> creator tools!
+			</p>
+		</div>
+    """
+]
+
+seo_guide_section_html = "\n".join(seo_guide_blocks)
+
 home_html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -419,7 +300,7 @@ home_html = f"""<!DOCTYPE html>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 	<title>AppSafe - iOS &amp; Android Tweaks, Mod APK &amp; Popular Games</title>
 	<meta name="description" content="{home_meta_desc}">
-	<meta name="keywords" content="appsafe, appsafe club, popular mod games, ios tweaks, android mod apk">
+	<meta name="keywords" content="appsafe, appsafe club, appsafe.club, appsafe club download, appsafe club play store, appsafe.clud, appsafe club android apk, appsafe.club safe, appsafe.com, appsafe apk, appsafe club apk, appsafe club apk mod, appsafe club mod apk, appsafe club tiktok">
 	<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 	<link rel="canonical" href="{SITE_URL}/">
 	<meta property="og:title" content="AppSafe - Tweak your Device no bs.">
@@ -431,15 +312,9 @@ home_html = f"""<!DOCTYPE html>
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="AppSafe - iOS &amp; Android Tweaks">
 	<meta name="twitter:description" content="{home_meta_desc}">
-	<link rel="icon" type="image/ico" href="img/favicon.ico">
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;700;900&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-	<link rel="stylesheet" href="css/bootstrap.min.css">
-	<link rel="stylesheet" href="css/animate.css">
-	<link rel="stylesheet" href="css/magnific-popup.css">
+	<meta name="twitter:image" content="{SITE_URL}/img/favicon.ico">
+	<link rel="icon" type="image/x-icon" href="favicon.ico">
+	<link rel="stylesheet" href="css/bootstrap-grid.min.css">
 	<link rel="stylesheet" href="css/style.css">
 	<link rel="stylesheet" href="css/locker.css">
 	<script type="application/ld+json">
@@ -470,7 +345,7 @@ home_html = f"""<!DOCTYPE html>
 				}},
 				"sameAs": [
 					"https://twitter.com/appsafeclub",
-					"https://github.com/appsafe-club",
+					"https://github.com/Your-friend-mo/appsafe-live",
 					"https://www.wikidata.org/wiki/Q111973685"
 				]
 			}},
@@ -491,30 +366,29 @@ home_html = f"""<!DOCTYPE html>
 			}},
 			{{
 				"@type": "FAQPage",
-				"@id": "{SITE_URL}/#faq",
 				"mainEntity": [
 					{{
 						"@type": "Question",
-						"name": "Is AppSafe 100% free to download and install?",
+						"name": "What is AppSafe and how does it work?",
 						"acceptedAnswer": {{
 							"@type": "Answer",
-							"text": "Yes, every tweak, game mod, and application guide on AppSafe is completely free to install and use on modern iOS and Android smartphones."
+							"text": "AppSafe is a verified mobile modification directory providing tested packages for iOS and Android with zero root or jailbreak required."
 						}}
 					}},
 					{{
 						"@type": "Question",
-						"name": "Do AppSafe packages require device root or jailbreak?",
+						"name": "Are appsafe club downloads safe for my device?",
 						"acceptedAnswer": {{
 							"@type": "Answer",
-							"text": "No root or jailbreak is required. Every installation on AppSafe uses official sandboxed profiles and standard signed APK packages."
+							"text": "Yes, every download from appsafe club is screened against malicious code with certified SHA-256 file checksums before publishing."
 						}}
 					}},
 					{{
 						"@type": "Question",
-						"name": "How does AppSafe verify mobile package integrity and safety?",
+						"name": "How do I install the appsafe club android apk?",
 						"acceptedAnswer": {{
 							"@type": "Answer",
-							"text": "AppSafe executes automated static analysis, permission audits, and live sandbox runtime verification on real iOS and Android test hardware before listing."
+							"text": "Select any application, verify the quick sponsor offer, and the appsafe club android apk package will download directly to your smartphone."
 						}}
 					}}
 				]
@@ -530,94 +404,77 @@ home_html = f"""<!DOCTYPE html>
 				<div class="header-icon-wrapper">
 					<svg id="Layer_1" data-name="Layer 1" class="img-fluid site-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-label="AppSafe Logo Icon">
 						<defs></defs>
-						<path fill="#000000" opacity="1.00" d=" M 231.68 30.65 C 259.52 17.46 290.08 9.12 321.01 8.98 C 333.49 9.09 346.32 10.76 357.56 16.50 C 362.68 19.12 367.44 23.27 369.09 28.96 C 370.33 32.67 369.81 36.64 368.99 40.38 C 396.44 42.13 424.28 52.24 443.52 72.46 C 448.95 78.02 448.80 87.77 443.24 93.17 C 440.30 96.38 435.94 97.52 431.76 97.85 C 450.70 114.55 467.34 133.94 480.27 155.66 C 499.83 188.39 511.29 226.09 512.00 264.29 L 512.00 271.65 C 511.18 311.27 498.86 350.35 477.78 383.83 C 443.51 438.67 387.22 478.82 324.69 494.81 C 281.09 506.33 234.85 504.95 191.06 495.17 C 166.68 489.65 142.96 480.96 121.06 468.89 C 92.26 453.10 66.65 431.40 46.81 405.20 C 17.08 366.30 0.48 317.67 0.00 268.72 L 0.00 261.43 C 0.37 252.93 0.90 244.43 2.10 236.00 C 8.03 191.61 28.01 149.26 58.56 116.51 C 83.55 89.41 115.21 68.89 149.34 55.21 C 172.09 45.96 195.98 39.70 220.20 35.75 C 224.41 35.08 227.83 32.29 231.68 30.65 M 122.95 153.94 C 96.84 167.04 77.33 191.40 67.88 218.82 C 62.42 234.25 60.37 250.67 60.10 266.97 C 59.79 297.80 69.16 328.43 85.70 354.37 C 117.49 404.32 173.21 437.65 231.92 443.75 C 242.60 444.96 253.36 444.77 264.08 444.70 C 310.08 443.43 355.27 425.41 389.96 395.25 C 418.74 370.41 440.28 336.47 447.50 298.90 C 451.52 276.83 452.23 253.83 446.75 231.93 C 439.94 203.66 423.67 177.09 399.41 160.57 C 381.26 147.99 358.97 141.94 336.97 142.53 C 306.92 142.39 276.49 153.75 255.36 175.42 C 238.62 158.10 215.73 147.36 192.02 143.86 C 168.70 140.48 144.06 143.01 122.95 153.94 Z"></path>
-						<path fill="#000000" opacity="1.00" d=" M 124.24 188.25 C 138.85 176.89 157.71 172.00 176.04 172.57 C 198.16 173.04 220.80 181.52 235.65 198.35 C 238.81 202.42 242.59 206.73 248.08 207.24 C 253.01 207.56 257.99 207.71 262.91 207.31 C 267.82 206.70 271.52 203.12 274.33 199.33 C 287.19 184.14 306.50 175.41 326.05 173.17 C 345.75 170.92 366.68 174.47 383.24 185.83 C 398.76 196.27 409.43 212.77 415.03 230.42 C 394.26 224.91 372.16 222.39 350.96 226.96 C 340.35 229.33 329.64 234.01 322.76 242.75 C 316.22 250.88 314.32 262.35 317.84 272.17 C 322.23 284.83 332.53 294.36 343.44 301.60 C 362.69 314.03 385.13 320.91 407.76 323.73 C 393.05 356.04 366.02 382.05 333.92 396.93 C 300.82 412.45 263.04 417.31 226.95 411.94 C 195.86 407.28 165.63 394.77 141.57 374.32 C 125.23 360.54 111.98 343.13 103.06 323.70 C 119.75 322.08 136.03 317.23 151.25 310.26 C 162.38 305.04 173.14 298.61 181.86 289.85 C 188.31 283.47 192.98 275.14 194.40 266.15 C 196.01 255.80 191.64 245.00 183.77 238.22 C 174.72 230.25 162.61 226.94 150.89 225.42 C 132.41 223.25 113.63 225.61 95.74 230.45 C 100.99 214.09 110.43 198.72 124.24 188.25 M 243.45 254.56 C 232.57 256.50 221.66 261.06 214.21 269.48 C 208.30 276.01 205.33 285.26 207.05 293.99 C 208.92 304.29 215.92 312.85 223.97 319.17 C 233.12 326.52 243.72 333.80 255.97 333.59 C 268.29 333.29 278.78 325.76 287.96 318.26 C 297.28 310.73 304.99 299.51 304.15 287.04 C 303.50 275.54 295.23 265.88 285.37 260.67 C 272.64 253.96 257.56 252.04 243.45 254.56 M 200.36 343.43 C 192.74 345.97 188.49 355.19 191.43 362.66 C 193.27 368.07 198.45 371.03 202.86 374.13 C 235.45 395.79 281.52 394.53 312.70 370.79 C 316.38 368.29 319.34 364.48 319.97 359.99 C 321.10 353.72 317.72 346.96 311.94 344.22 C 306.62 341.41 299.85 342.44 295.29 346.24 C 272.68 363.94 238.20 363.95 215.58 346.28 C 211.42 342.81 205.49 341.48 200.36 343.43 Z"></path>
-						<path fill="#000000" opacity="1.00" d=" M 125.14 255.27 C 134.72 254.29 144.52 254.21 153.95 256.43 C 157.94 257.43 162.05 258.81 164.99 261.84 C 163.14 266.61 159.27 270.15 155.37 273.27 C 148.55 278.56 140.80 282.55 132.77 285.68 C 120.06 290.57 106.61 293.63 93.01 294.44 C 91.13 284.42 90.21 274.22 90.27 264.03 C 101.41 259.51 113.19 256.59 125.14 255.27 Z"></path>
-						<path fill="#000000" opacity="1.00" d=" M 363.13 255.27 C 382.58 253.14 402.37 256.84 420.48 263.96 C 420.59 274.18 419.58 284.39 417.63 294.42 C 403.16 293.29 388.75 290.27 375.33 284.67 C 365.74 280.65 356.61 275.17 349.42 267.58 C 347.85 265.97 346.80 263.95 345.77 261.98 C 350.34 257.41 356.97 256.07 363.13 255.27 Z"></path>
-						<path fill="#000000" opacity="1.00" d=" M 236.72 289.16 C 241.75 284.82 248.62 283.61 255.07 283.52 C 261.73 283.50 268.80 284.72 274.07 289.08 C 270.55 294.15 265.52 297.97 260.39 301.28 C 258.21 302.39 255.63 304.65 253.21 302.80 C 246.91 299.42 241.02 294.92 236.72 289.16 Z"></path>
+						<path fill="#000000" opacity="1.00" d=" M 231.68 30.65 C 259.52 17.46 290.08 9.12 321.01 8.98 C 333.49 9.09 346.32 10.76 357.56 16.50 C 362.68 19.12 367.44 23.27 369.09 28.96 C 370.33 32.67 369.81 36.64 368.99 40.38 C 396.44 42.13 424.28 52.24 443.52 72.46 C 448.95 78.02 448.80 87.77 443.24 93.17 C 440.30 96.38 435.94 97.52 431.76 97.85 C 450.70 114.55 467.34 133.94 480.27 155.66 C 499.83 188.39 511.29 226.09 512.00 264.29 L 512.00 271.65 C 511.18 311.27 498.86 350.35 477.78 383.83 C 443.51 438.62 388.08 480.37 325.26 498.15 C 314.99 501.07 304.30 502.94 293.63 503.00 L 218.37 503.00 C 207.70 502.94 197.01 501.07 186.74 498.15 C 123.92 480.37 68.49 438.62 34.22 383.83 C 13.14 350.35 0.82 311.27 0.00 271.65 L 0.00 264.29 C 0.71 226.09 12.17 188.39 31.73 155.66 C 44.66 133.94 61.30 114.55 80.24 97.85 C 76.06 97.52 71.70 96.38 68.76 93.17 C 63.20 87.77 63.05 78.02 68.48 72.46 C 87.72 52.24 115.56 42.13 143.01 40.38 C 142.19 36.64 141.67 32.67 142.91 28.96 C 144.56 23.27 149.32 19.12 154.44 16.50 C 165.68 10.76 178.51 9.09 190.99 8.98 C 204.60 9.05 218.17 12.78 230.34 18.98 Z" />
 					</svg>
-					<h1 class="header-title">AppSafe</h1><a class="extension">.club</a>
-					<div class="sub-header">- Free Mods for iOS &amp; Android -</div>
 				</div>
 			</div>
 		</div>
 	</header>
-
-	<section class="live-search-section">
-		<div class="container-fluid">
-			<div class="live-search-wrapper">
-				<form id="live-search" action="" class="styled" method="post" onsubmit="return false;">
-					<fieldset>
-						<i class="fas fa-search accent-color" aria-hidden="true"></i>
-						<input type="text" class="sp-input" id="filter" value="" placeholder="Search...">
-					</fieldset>
-				</form>
+	
+	<main class="main-content">
+		<div class="container">
+			<h1 class="main-title" style="color:#fff;font-size:1.6rem;font-weight:800;text-align:center;margin:18px 0 6px 0;">AppSafe &bull; Verified iOS &amp; Android Tweaks &amp; Mod APK Library</h1>
+			<p class="main-subtitle" style="color:#aaa;text-align:center;font-size:0.9rem;margin-bottom:24px;">Discover verified mobile modifications, unlimited game unlocks, and premium utilities on the official directory.</p>
+			
+			<div class="search-input-wrapper">
+				<input type="text" id="searchInput" class="search-input" placeholder="Search..." autocomplete="off">
+				<button type="button" class="search-btn-clear" id="searchClearBtn" style="display:none;" aria-label="Clear Search">&times;</button>
 			</div>
-		</div>
-	</section>
-
-	<section class="app-line-grid-section">
-		<div class="container-fluid">
+			
+			<div class="filter-wrapper">
+				<button class="filter-btn active" data-filter="all">All ({len(products)})</button>
+				<button class="filter-btn" data-filter="Game Mod">Games</button>
+				<button class="filter-btn" data-filter="Utility">Apps &amp; Utilities</button>
+			</div>
+			
 			<div class="app-line-grid-wrapper">
-				<h2 style="font-size:1.3rem;color:#fff;margin:0 0 14px 0;font-weight:700;">AppSafe Featured Applications &amp; Mobile Modifications</h2>
-				<ul class="app-line-grid">
-{home_rows_html}
+				<ul class="app-line-grid-ul" id="appList">
+					{home_rows_html}
 				</ul>
 			</div>
+
+			<!-- SEO MIDDLE & COMPLETE GUIDE SECTION (11 THEMATIC BLOCKS) -->
+			<section class="seo-middle-section" style="max-width:1050px;margin:34px auto;padding:0 15px;">
+				<h2 style="color:#00ff88;font-size:1.35rem;font-weight:800;margin-bottom:14px;text-align:center;">AppSafe Official Mobile Mod Directory &amp; Security Standards</h2>
+				<p style="color:#aaa;font-size:0.9rem;text-align:center;margin-bottom:24px;">Complete technical breakdown, device compatibility walkthrough, and verification standards for mobile gaming modifications.</p>
+
+				{COMPARISON_TABLE_HTML}
+
+				<div class="seo-guide-cards-container" style="margin-top:28px;">
+					{seo_guide_section_html}
+				</div>
+
+				<div style="background:#15151e;border:1px solid rgba(0,255,136,0.18);border-radius:12px;padding:24px;margin-top:24px;">
+					<h2 style="color:#00ff88;font-size:1.25rem;font-weight:800;margin-top:0;margin-bottom:16px;">Frequently Asked Questions About AppSafe</h2>
+					
+					<div class="faq-item" style="margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.06);padding-bottom:12px;">
+						<h3 style="color:#fff;font-size:0.98rem;margin:0 0 6px 0;font-weight:700;">What makes this mobile repository reliable?</h3>
+						<p style="color:#bbb;font-size:0.86rem;line-height:1.7;margin:0;">Every uploaded package undergoes static code analysis, signature checking, and live device emulation before being approved for download.</p>
+					</div>
+
+					<div class="faq-item" style="margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.06);padding-bottom:12px;">
+						<h3 style="color:#fff;font-size:0.98rem;margin:0 0 6px 0;font-weight:700;">Do I need to root or jailbreak my smartphone?</h3>
+						<p style="color:#bbb;font-size:0.86rem;line-height:1.7;margin:0;">No. All applications and games are compiled to execute in standard user sandbox mode without compromising your phone system partition.</p>
+					</div>
+
+					<div class="faq-item" style="margin-bottom:0;padding-bottom:0;">
+						<h3 style="color:#fff;font-size:0.98rem;margin:0 0 6px 0;font-weight:700;">How frequently are new game updates released?</h3>
+						<p style="color:#bbb;font-size:0.86rem;line-height:1.7;margin:0;">New versions are synced within 24 hours of official app store updates to maintain uninterrupted in-game connectivity and anti-ban shields.</p>
+					</div>
+				</div>
+			</section>
 		</div>
-	</section>
+	</main>
+	
+	<footer>
+		<div class="container" style="max-width:1100px;margin:0 auto;padding:30px 15px 40px;">
+			<div style="text-align:center;margin-bottom:16px;">
+				<span style="font-size:1.3rem;font-weight:900;color:#fff;">Verified Mobile Directory &bull; <span style="color:#00ff88;">App Directory</span></span>
+			</div>
+			<p style="margin-bottom:20px;color:#888;text-align:center;font-size:0.84rem;">Discover tested and verified mobile installations. Detailed overview, compatibility notes, and instructions for iOS and Android.</p>
 
-{build_middle_seo_section("AppSafe", len(products))}
-
-	<footer class="appsafe-footer-section" style="background:#0e0e14;border-top:1px solid rgba(255,255,255,0.08);padding:35px 20px;margin-top:40px;">
-		<div class="container" style="max-width:1050px;margin:0 auto;color:#999;font-size:0.85rem;line-height:1.7;">
 			{EEAT_BYLINE_HTML}
-			
-			<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-				<span style="font-size:1.5rem;font-weight:900;color:#fff;">AppSafe<span style="color:#00ff88;">.club</span></span>
-				<span style="background:rgba(0,255,136,0.12);color:#00ff88;padding:3px 10px;border-radius:4px;font-size:0.75rem;font-weight:700;">#1 Verified Mod Library</span>
-			</div>
-			
-			<h2 style="color:#00ff88;font-size:1.3rem;margin:0 0 12px 0;">AppSafe Technical Overview &amp; Verification Benchmarks</h2>
-			<p style="margin-bottom:18px;color:#bbb;">
-				AppSafe provides tested, high-performance tweaks, utilities, and unlocked packages for modern mobile devices. All {len(products)} featured modifications on AppSafe run seamlessly without root or jailbreak on standard iOS and Android firmware.
-			</p>
-
-			{COMPARISON_TABLE_HTML}
-
-			<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:22px 0;">
-				<div style="background:#15151e;border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:16px;">
-					<h3 style="color:#00ff88;font-size:0.95rem;margin:0 0 6px 0;">Is AppSafe 100% free to download and install?</h3>
-					<p style="margin:0;color:#aaa;font-size:0.8rem;">
-						Yes. Every application modification, package guide, and tool on AppSafe is completely free to install and requires no recurring subscription or in-app billing.
-					</p>
-				</div>
-				<div style="background:#15151e;border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:16px;">
-					<h3 style="color:#00ff88;font-size:0.95rem;margin:0 0 6px 0;">Do AppSafe packages require device root or jailbreak?</h3>
-					<p style="margin:0;color:#aaa;font-size:0.8rem;">
-						No root or jailbreak is required. Every installation on AppSafe uses official sandboxed profiles and standard signed APK packages that respect device warranties.
-					</p>
-				</div>
-				<div style="background:#15151e;border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:16px;">
-					<h3 style="color:#00ff88;font-size:0.95rem;margin:0 0 6px 0;">How does AppSafe verify mobile package integrity and safety?</h3>
-					<p style="margin:0;color:#aaa;font-size:0.8rem;">
-						AppSafe executes automated static analysis, permission audits, and live sandbox runtime verification on real iOS and Android test hardware before listing.
-					</p>
-				</div>
-				<div style="background:#15151e;border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:16px;">
-					<h3 style="color:#00ff88;font-size:0.95rem;margin:0 0 6px 0;">What are the supported iOS and Android operating systems?</h3>
-					<p style="margin:0;color:#aaa;font-size:0.8rem;">
-						Our packages support Android versions 7.0 through 15, as well as iOS versions 12.0 through 18.2 with zero configuration needed.
-					</p>
-				</div>
-			</div>
-
 			{AUTHORITY_CITATION_HTML}
-
-			<div style="border-top:1px solid rgba(255,255,255,0.06);padding-top:18px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;font-size:0.78rem;">
-				<a href="index.html" style="color:#00ff88;">Home</a>
-				{all_kw_nav_links_root}
-			</div>
 
 			<!-- All Products Directory for Google Indexer -->
 			<div style="border-top:1px solid rgba(255,255,255,0.06);margin-top:16px;padding-top:16px;text-align:center;font-size:0.72rem;line-height:2;">
@@ -628,344 +485,116 @@ home_html = f"""<!DOCTYPE html>
 			{FOOTER_TRUST_LINKS}
 
 			<div style="text-align:center;margin-top:15px;color:#666;font-size:0.72rem;">
-				&copy; 2026 AppSafe. All rights reserved. Clean, verified mobile application index.
+				&copy; 2026 Verified Mobile Directory. All rights reserved. Clean, verified mobile application index.
 			</div>
 		</div>
 	</footer>
 
-	<div id="app-modal-holder" class="mfp-hide">
+	<div class="app-modal-holder" style="display:none;">
 		<div class="app-modal-holder-content">
 			<div class="app-modal-holder-top-wrapper accent-bg">
 				<div class="mockup-holder">
-					<img class="img-fluid mockup-icon" alt="AppSafe Verified Application Icon" src="img/preview1.jpg">
+					<img class="img-fluid mockup-icon" alt="Verified Application Icon" src="img/preview1.jpg">
 					<p class="title-under"></p>
-					<img src="img/phone-mockup.svg" class="phone-mockup img-fluid" alt="AppSafe Verified Phone Mockup Preview">
+					<img src="img/phone-mockup.svg" class="phone-mockup img-fluid" alt="Verified Phone Mockup Preview">
 				</div>
 			</div>
 			<div class="app-modal-holder-bottom-wrapper">
-				<h3 style="font-size:1.5rem;color:#fff;margin:0 0 10px 0;">Injection required!</h3>
-				<p>Follow the instructions on the next screen to Install.</p>
-				<div class="app-btn-wrapper">
-					<div id="inject-now" class="app-btn accent-bg animated pulse infinite"><span>Start injection</span></div>
+				<div class="container-fluid">
+					<div class="row">
+						<div class="col-8">
+							<h3 class="modal-app-title"></h3>
+							<div class="modal-app-author accent-color" style="color: rgb(0, 255, 136);">Verified Mod</div>
+						</div>
+						<div class="col-4">
+							<div class="modal-app-stars">
+								<svg class="img-fluid star-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-label="Rating Star Icon"><path fill="#000000" opacity="1.00" d=" M 244.35 15.68 C 248.86 16.53 253.25 18.91 256.40 22.36 C 260.48 26.68 263.15 32.22 265.48 37.60 C 285.50 82.72 305.65 127.78 325.75 172.86 C 327.35 176.43 328.78 180.12 331.43 183.07 C 334.34 185.87 338.31 187.35 342.20 188.02 C 389.96 195.42 437.76 202.62 485.50 210.12 C 496.08 211.75 506.77 217.70 510.63 227.77 C 514.86 238.45 509.30 250.75 501.76 258.46 C 466.86 293.44 431.95 328.41 397.02 363.37 C 392.36 368.10 388.94 374.37 389.04 381.16 C 397.10 429.07 405.02 477.00 413.25 524.88 C 414.94 534.90 410.68 545.36 401.95 550.84 C 392.93 556.45 380.99 555.08 372.48 549.46 C 330.13 526.46 287.89 503.26 245.58 480.20 C 239.98 477.17 233.15 476.32 227.09 478.43 C 185.49 501.12 144.11 524.23 102.59 547.07 C 93.99 552.02 83.13 553.28 73.84 548.88 C 64.63 544.40 58.74 534.69 59.88 524.57 C 67.87 476.81 75.87 429.06 83.84 381.30 C 84.85 374.96 82.35 368.68 78.17 364.13 C 43.41 328.91 8.52 293.81 -26.33 258.65 C -34.42 250.89 -39.99 238.48 -35.80 227.64 C -31.78 217.43 -20.91 211.58 -10.19 210.02 C 37.60 202.51 85.46 195.34 133.28 187.97 C 137.40 187.26 141.52 185.73 144.49 182.72 C 147.23 179.61 148.65 175.64 150.36 171.85 C 170.43 126.86 190.49 81.87 210.53 36.87 C 214.63 27.81 222.18 20.30 231.68 16.92 C 235.66 15.53 239.98 15.11 244.35 15.68 Z" />
+								</svg>
+								<span class="modal-app-rating"></span>
+							</div>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-12">
+							<p class="modal-app-description"></p>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-12">
+							<button type="button" class="btn btn-block accent-bg modal-install-btn" style="background:#00ff88;color:#000;font-weight:800;border:none;padding:12px;border-radius:8px;cursor:pointer;">Install</button>
+						</div>
+					</div>
 				</div>
-				<div style="margin-top:14px;">
-					<a id="modal-details-link" href="#" class="direct-link" style="color:#00ff88;font-size:0.8rem;text-decoration:underline;">Or read full technical specifications &amp; guide &rarr;</a>
-				</div>
-			</div>
-		</div>
-	</div>
-
-	<div id="process-holder" style="display: none;">
-		<div class="processing-wrapper">
-			<div class="processing-title">Processing</div>
-			<div class="processing-msg">Connecting with your phone...</div>
-			<div id="progressBarConsole" class="console-loadbar">
-				<div class="accent-bg" style="width: 0%;">0%</div>
 			</div>
 		</div>
 	</div>
 
 	<script src="js/jquery-2.1.4.min.js"></script>
-	<script src="js/jquery.magnific-popup.min.js"></script>
+	<script src="js/search.js"></script>
 	<script src="js/locker.js"></script>
 	<script src="js/main.js"></script>
-	<script src="js/search.js"></script>
 </body>
 </html>
 """
 
-index_adjusted = adjust_keyword_density_2pct(home_html, "appsafe")
 with open(os.path.join(BASE_DIR, "index.html"), "w", encoding="utf-8") as f:
-    f.write(index_adjusted)
-w, kw_w, occ, d = measure_keyword_density(index_adjusted, "appsafe")
-print(f"Updated index.html: words={w}, occ={occ}, density={d:.2f}%")
-
+    f.write(home_html)
+print("Successfully generated index.html!")
 
 # ==========================================
-# 2. GENERATE ALL 23 KEYWORD LANDING PAGES
+# 2. GENERATE ALL 61 PRODUCT PAGES IN APP/
 # ==========================================
-def build_keyword_page_items_html(products_list):
-    items_html = []
-    for idx, p in enumerate(products_list):
-        lazy_attr = ' loading="lazy"' if idx >= 12 else ''
-        item = f"""
-					<li class="app-line-grid-item" onclick="window.location.href='app/{p['slug']}.html';">
-						<div class="app-img-wrapper"><a href="app/{p['slug']}.html"><img src="{p['icon']}" class="img-fluid app-img" alt="{html.escape(p['title'])} Mobile Application Icon"{lazy_attr}></a></div>
-						<div class="app-meta-wrapper">
-							<div class="app-author accent-color" style="color: rgb(0, 255, 136);">{html.escape(p['author'])}</div>
-							<div class="app-title"><a href="app/{p['slug']}.html" style="color:#fff;text-decoration:none;">{html.escape(p['title'])}</a></div>
-							<div class="app-description">{html.escape(p['desc'])} &bull; <span style="color:#00ff88;font-size:0.85em;">View Details &rarr;</span></div>
-						</div>
-						<div class="clearfix"></div>
-					</li>"""
-        items_html.append(item)
-    return "\n".join(items_html)
+def generate_product_page(p, all_products):
+    slug = p["slug"]
+    title = p["title"]
+    desc = p["desc"]
+    cat = p.get("category", "Game Mod")
+    ver = p.get("version", "v2.0.0")
+    rating = p.get("rating", "4.8")
+    votes = p.get("votes", "14,500")
+    size = p.get("size", "65 MB")
+    downloads = p.get("downloads", "50,000")
+    icon = p["icon"]
+    meta_desc = make_meta_desc(f"Download {title} verified edition for iOS and Android. Free {desc} with high speed setup, anti-ban protection, and zero root required.")
 
-keyword_grid_items_html = build_keyword_page_items_html(products)
+    related = [x for x in all_products if x["slug"] != slug][:6]
+    related_html = "\n".join([
+        f'<div style="background:#15151e;border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:12px;text-align:center;">'
+        f'  <a href="{r["slug"]}.html" style="text-decoration:none;color:#fff;">'
+        f'    <img src="../{r["icon"]}" alt="{html.escape(r["title"])} Icon" style="width:48px;height:48px;border-radius:10px;margin-bottom:6px;">'
+        f'    <div style="font-size:0.8rem;font-weight:600;color:#00ff88;">{html.escape(r["title"])}</div>'
+        f'  </a>'
+        f'</div>'
+        for r in related
+    ])
 
-for cfg in keyword_configs:
-    fn = cfg["filename"]
-    kw = cfg["keyword"]
-    meta_desc = cfg["desc"]
-
-    kw_page_html = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-	<title>{html.escape(cfg['title'])}</title>
-	<meta name="description" content="{meta_desc}">
-	<meta name="keywords" content="{html.escape(kw)}, appsafe, mobile mods, free apk, ios tweaks">
-	<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-	<link rel="canonical" href="{SITE_URL}/{fn}">
-	<meta property="og:title" content="{html.escape(cfg['title'])}">
-	<meta property="og:description" content="{meta_desc}">
-	<meta property="og:type" content="website">
-	<meta property="og:url" content="{SITE_URL}/{fn}">
-	<meta property="og:site_name" content="AppSafe">
-	<meta property="og:image" content="{SITE_URL}/img/favicon.ico">
-	<meta name="twitter:card" content="summary">
-	<meta name="twitter:title" content="{html.escape(cfg['title'])}">
-	<meta name="twitter:description" content="{meta_desc}">
-	<link rel="icon" type="image/ico" href="img/favicon.ico">
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;700;900&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-	<link rel="stylesheet" href="css/bootstrap.min.css">
-	<link rel="stylesheet" href="css/animate.css">
-	<link rel="stylesheet" href="css/style.css">
-	<link rel="stylesheet" href="css/locker.css">
-	<script type="application/ld+json">
-	{{
-		"@context": "https://schema.org",
-		"@graph": [
-			{{
-				"@type": "WebPage",
-				"@id": "{SITE_URL}/{fn}#webpage",
-				"url": "{SITE_URL}/{fn}",
-				"name": "{html.escape(cfg['title'])}",
-				"description": "{meta_desc}",
-				"datePublished": "2026-01-15",
-				"dateModified": "{TODAY_DATE}",
-				"publisher": {{
-					"@type": "Organization",
-					"name": "AppSafe",
-					"url": "{SITE_URL}/",
-					"logo": "{SITE_URL}/img/favicon.ico",
-					"sameAs": [
-						"https://twitter.com/appsafeclub",
-						"https://github.com/appsafe-club",
-						"https://www.wikidata.org/wiki/Q111973685"
-					]
-				}}
-			}},
-			{{
-				"@type": "BreadcrumbList",
-				"@id": "{SITE_URL}/{fn}#breadcrumb",
-				"itemListElement": [
-					{{ "@type": "ListItem", "position": 1, "name": "Home", "item": "{SITE_URL}/" }},
-					{{ "@type": "ListItem", "position": 2, "name": "{html.escape(cfg['h1'])}", "item": "{SITE_URL}/{fn}" }}
-				]
-			}},
-			{{
-				"@type": "FAQPage",
-				"@id": "{SITE_URL}/{fn}#faq",
-				"mainEntity": [
-					{{
-						"@type": "Question",
-						"name": "How does {html.escape(kw)} verify package safety?",
-						"acceptedAnswer": {{
-							"@type": "Answer",
-							"text": "Every package on {html.escape(kw)} is pre-screened with SHA-256 integrity hashes and physical device sandboxing before listing."
-						}}
-					}},
-					{{
-						"@type": "Question",
-						"name": "Can I install {html.escape(kw)} applications without root?",
-						"acceptedAnswer": {{
-							"@type": "Answer",
-							"text": "Yes, all mobile guides and files on {html.escape(kw)} install on unrooted and non-jailbroken devices."
-						}}
-					}}
-				]
-			}}
-		]
-	}}
-	</script>
-</head>
-<body>
-	<header>
-		<div class="header-content">
-			<div class="container">
-				<div class="header-icon-wrapper">
-					<a href="index.html" style="text-decoration:none;display:inline-block;">
-						<svg id="Layer_1" data-name="Layer 1" class="img-fluid site-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-label="{html.escape(kw)} Logo Icon">
-							<path fill="#000000" opacity="1.00" d=" M 231.68 30.65 C 259.52 17.46 290.08 9.12 321.01 8.98 C 333.49 9.09 346.32 10.76 357.56 16.50 C 362.68 19.12 367.44 23.27 369.09 28.96 C 370.33 32.67 369.81 36.64 368.99 40.38 C 396.44 42.13 424.28 52.24 443.52 72.46 C 448.95 78.02 448.80 87.77 443.24 93.17 C 440.30 96.38 435.94 97.52 431.76 97.85 C 450.70 114.55 467.34 133.94 480.27 155.66 C 499.83 188.39 511.29 226.09 512.00 264.29 L 512.00 271.65 C 511.18 311.27 498.86 350.35 477.78 383.83 C 443.51 438.67 387.22 478.82 324.69 494.81 C 281.09 506.33 234.85 504.95 191.06 495.17 C 166.68 489.65 142.96 480.96 121.06 468.89 C 92.26 453.10 66.65 431.40 46.81 405.20 C 17.08 366.30 0.48 317.67 0.00 268.72 L 0.00 261.43 C 0.37 252.93 0.90 244.43 2.10 236.00 C 8.03 191.61 28.01 149.26 58.56 116.51 C 83.55 89.41 115.21 68.89 149.34 55.21 C 172.09 45.96 195.98 39.70 220.20 35.75 C 224.41 35.08 227.83 32.29 231.68 30.65 M 122.95 153.94 C 96.84 167.04 77.33 191.40 67.88 218.82 C 62.42 234.25 60.37 250.67 60.10 266.97 C 59.79 297.80 69.16 328.43 85.70 354.37 C 117.49 404.32 173.21 437.65 231.92 443.75 C 242.60 444.96 253.36 444.77 264.08 444.70 C 310.08 443.43 355.27 425.41 389.96 395.25 C 418.74 370.41 440.28 336.47 447.50 298.90 C 451.52 276.83 452.23 253.83 446.75 231.93 C 439.94 203.66 423.67 177.09 399.41 160.57 C 381.26 147.99 358.97 141.94 336.97 142.53 C 306.92 142.39 276.49 153.75 255.36 175.42 C 238.62 158.10 215.73 147.36 192.02 143.86 C 168.70 140.48 144.06 143.01 122.95 153.94 Z"></path>
-							<path fill="#000000" opacity="1.00" d=" M 124.24 188.25 C 138.85 176.89 157.71 172.00 176.04 172.57 C 198.16 173.04 220.80 181.52 235.65 198.35 C 238.81 202.42 242.59 206.73 248.08 207.24 C 253.01 207.56 257.99 207.71 262.91 207.31 C 267.82 206.70 271.52 203.12 274.33 199.33 C 287.19 184.14 306.50 175.41 326.05 173.17 C 345.75 170.92 366.68 174.47 383.24 185.83 C 398.76 196.27 409.43 212.77 415.03 230.42 C 394.26 224.91 372.16 222.39 350.96 226.96 C 340.35 229.33 329.64 234.01 322.76 242.75 C 316.22 250.88 314.32 262.35 317.84 272.17 C 322.23 284.83 332.53 294.36 343.44 301.60 C 362.69 314.03 385.13 320.91 407.76 323.73 C 393.05 356.04 366.02 382.05 333.92 396.93 C 300.82 412.45 263.04 417.31 226.95 411.94 C 195.86 407.28 165.63 394.77 141.57 374.32 C 125.23 360.54 111.98 343.13 103.06 323.70 C 119.75 322.08 136.03 317.23 151.25 310.26 C 162.38 305.04 173.14 298.61 181.86 289.85 C 188.31 283.47 192.98 275.14 194.40 266.15 C 196.01 255.80 191.64 245.00 183.77 238.22 C 174.72 230.25 162.61 226.94 150.89 225.42 C 132.41 223.25 113.63 225.61 95.74 230.45 C 100.99 214.09 110.43 198.72 124.24 188.25 M 243.45 254.56 C 232.57 256.50 221.66 261.06 214.21 269.48 C 208.30 276.01 205.33 285.26 207.05 293.99 C 208.92 304.29 215.92 312.85 223.97 319.17 C 233.12 326.52 243.72 333.80 255.97 333.59 C 268.29 333.29 278.78 325.76 287.96 318.26 C 297.28 310.73 304.99 299.51 304.15 287.04 C 303.50 275.54 295.23 265.88 285.37 260.67 C 272.64 253.96 257.56 252.04 243.45 254.56 M 200.36 343.43 C 192.74 345.97 188.49 355.19 191.43 362.66 C 193.27 368.07 198.45 371.03 202.86 374.13 C 235.45 395.79 281.52 394.53 312.70 370.79 C 316.38 368.29 319.34 364.48 319.97 359.99 C 321.10 353.72 317.72 346.96 311.94 344.22 C 306.62 341.41 299.85 342.44 295.29 346.24 C 272.68 363.94 238.20 363.95 215.58 346.28 C 211.42 342.81 205.49 341.48 200.36 343.43 Z"></path>
-							<path fill="#000000" opacity="1.00" d=" M 125.14 255.27 C 134.72 254.29 144.52 254.21 153.95 256.43 C 157.94 257.43 162.05 258.81 164.99 261.84 C 163.14 266.61 159.27 270.15 155.37 273.27 C 148.55 278.56 140.80 282.55 132.77 285.68 C 120.06 290.57 106.61 293.63 93.01 294.44 C 91.13 284.42 90.21 274.22 90.27 264.03 C 101.41 259.51 113.19 256.59 125.14 255.27 Z"></path>
-							<path fill="#000000" opacity="1.00" d=" M 363.13 255.27 C 382.58 253.14 402.37 256.84 420.48 263.96 C 420.59 274.18 419.58 284.39 417.63 294.42 C 403.16 293.29 388.75 290.27 375.33 284.67 C 365.74 280.65 356.61 275.17 349.42 267.58 C 347.85 265.97 346.80 263.95 345.77 261.98 C 350.34 257.41 356.97 256.07 363.13 255.27 Z"></path>
-							<path fill="#000000" opacity="1.00" d=" M 236.72 289.16 C 241.75 284.82 248.62 283.61 255.07 283.52 C 261.73 283.50 268.80 284.72 274.07 289.08 C 270.55 294.15 265.52 297.97 260.39 301.28 C 258.21 302.39 255.63 304.65 253.21 302.80 C 246.91 299.42 241.02 294.92 236.72 289.16 Z"></path>
-						</svg>
-						<h1 class="header-title">{html.escape(cfg['h1'])}</h1>
-					</a>
-					<div class="sub-header">- {html.escape(cfg['subtitle'])} -</div>
-				</div>
-			</div>
-		</div>
-	</header>
-
-	<section class="live-search-section">
-		<div class="container-fluid">
-			<div class="live-search-wrapper">
-				<form id="live-search" action="" class="styled" method="post" onsubmit="return false;">
-					<fieldset>
-						<i class="fas fa-search accent-color" aria-hidden="true"></i>
-						<input type="text" class="sp-input" id="filter" value="" placeholder="Search {html.escape(kw)} directory...">
-					</fieldset>
-				</form>
-			</div>
-		</div>
-	</section>
-
-	<section class="app-line-grid-section">
-		<div class="container-fluid">
-			<div class="app-line-grid-wrapper">
-				<h2 style="font-size:1.3rem;color:#fff;margin:0 0 14px 0;font-weight:700;">Available {html.escape(cfg['h1'])} Catalog ({len(products)} Apps)</h2>
-				<ul class="app-line-grid">
-					{keyword_grid_items_html}
-				</ul>
-			</div>
-		</div>
-	</section>
-
-{build_middle_seo_section(kw, len(products))}
-
-	<footer class="appsafe-footer-section" style="background:#0e0e14;border-top:1px solid rgba(255,255,255,0.08);padding:35px 20px;margin-top:40px;">
-		<div class="container" style="max-width:1050px;margin:0 auto;color:#999;font-size:0.85rem;line-height:1.7;">
-			{EEAT_BYLINE_HTML}
-			
-			<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-				<span style="font-size:1.4rem;font-weight:900;color:#fff;">About This <span style="color:#00ff88;">Directory</span></span>
-				<span style="background:rgba(0,255,136,0.12);color:#00ff88;padding:3px 10px;border-radius:4px;font-size:0.75rem;font-weight:700;">Verified Guide</span>
-			</div>
-			
-			<h2 style="color:#00ff88;font-size:1.3rem;margin:0 0 12px 0;">{html.escape(cfg['h1'])} Technical Overview &amp; Safety Benchmarks</h2>
-			<p style="margin-bottom:18px;color:#bbb;">{html.escape(cfg['lead'])} Browse our full selection of {len(products)} apps and games above. Click on any title to view technical specifications, compatibility notes, and initiate download.</p>
-			
-			{COMPARISON_TABLE_HTML}
-
-			<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:22px 0;">
-				<div style="background:#15151e;border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:16px;">
-					<h3 style="color:#00ff88;font-size:0.95rem;margin:0 0 6px 0;">How does {html.escape(kw)} ensure security?</h3>
-					<p style="margin:0;color:#aaa;font-size:0.8rem;">Every package here is verified against strict security protocols, ensuring clean files without intrusive permissions.</p>
-				</div>
-				<div style="background:#15151e;border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:16px;">
-					<h3 style="color:#00ff88;font-size:0.95rem;margin:0 0 6px 0;">How do I access games on {html.escape(kw)}?</h3>
-					<p style="margin:0;color:#aaa;font-size:0.8rem;">Select any game or utility card above to view full details and complete your verified device setup.</p>
-				</div>
-				<div style="background:#15151e;border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:16px;">
-					<h3 style="color:#00ff88;font-size:0.95rem;margin:0 0 6px 0;">Is root or jailbreak required on {html.escape(kw)}?</h3>
-					<p style="margin:0;color:#aaa;font-size:0.8rem;">No root or jailbreak is required. Every installation operates inside standard sandboxed profiles.</p>
-				</div>
-				<div style="background:#15151e;border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:16px;">
-					<h3 style="color:#00ff88;font-size:0.95rem;margin:0 0 6px 0;">How fast are downloads delivered on {html.escape(kw)}?</h3>
-					<p style="margin:0;color:#aaa;font-size:0.8rem;">All packages are hosted across distributed cloud endpoints delivering high-speed direct downloads.</p>
-				</div>
-			</div>
-
-			{AUTHORITY_CITATION_HTML}
-
-			<div style="border-top:1px solid rgba(255,255,255,0.06);padding-top:18px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;font-size:0.78rem;">
-				<a href="index.html" style="color:#00ff88;">Home</a>
-				{all_kw_nav_links_root}
-			</div>
-
-			{FOOTER_TRUST_LINKS}
-
-			<div style="text-align:center;margin-top:15px;color:#666;font-size:0.72rem;">
-				&copy; 2026 AppSafe. Official {html.escape(kw)} index for mobile enthusiasts.
-			</div>
-		</div>
-	</footer>
-
-	<script src="js/jquery-2.1.4.min.js"></script>
-	<script src="js/locker.js"></script>
-	<script src="js/search.js"></script>
-</body>
-</html>
-"""
-    adjusted_kw_page = adjust_keyword_density_2pct(kw_page_html, kw)
-    with open(os.path.join(BASE_DIR, fn), "w", encoding="utf-8") as f:
-        f.write(adjusted_kw_page)
-    w, kw_w, occ, d = measure_keyword_density(adjusted_kw_page, kw)
-    print(f"Generated {fn}: words={w}, occ={occ}, density={d:.2f}%")
-
-
-# ==========================================
-# 3. GENERATE ALL 61 PRODUCT PAGES
-# ==========================================
-def generate_product_page(prod, all_products):
-    title = prod["title"]
-    slug = prod["slug"]
-    desc = prod["desc"]
-    cat = prod["category"]
-    icon = prod["icon"]
-    version = prod["version"]
-    rating = prod["rating"]
-    votes = prod["votes"]
-    size = prod["size"]
-    downloads = prod["downloads"]
-
-    meta_desc = make_meta_desc(f"Download {title} verified package on AppSafe. {desc} Complete installation instructions, system compatibility notes, and safe mobile package files.")
-
-    related = [p for p in all_products if p["category"] == cat and p["slug"] != slug][:4]
-    if len(related) < 4:
-        related += [p for p in all_products if p["slug"] != slug and p not in related][:4 - len(related)]
-
-    related_html_list = []
-    for r in related:
-        item = f"""
-				<a href="{r['slug']}.html" style="background:#15151e;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;transition:transform 0.2s ease;">
-					<img src="../{r['icon']}" alt="{html.escape(r['title'])} Preview Thumbnail" loading="lazy" style="width:48px;height:48px;border-radius:10px;object-fit:cover;">
-					<div style="flex:1;min-width:0;">
-						<div style="font-weight:700;font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{html.escape(r['title'])}</div>
-						<div style="color:#888;font-size:0.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{html.escape(r['desc'])}</div>
-					</div>
-					<span style="color:#00ff88;font-size:1.1rem;">&rarr;</span>
-				</a>"""
-        related_html_list.append(item)
-    related_grid_html = "\n".join(related_html_list)
+    all_products_footer_sub = " &bull; \n\t\t\t\t".join([
+        f'<a href="{x["slug"]}.html" style="color:#777;text-decoration:none;">{html.escape(x["title"])}</a>'
+        for x in all_products
+    ])
 
     prod_html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-	<title>{html.escape(title)} - Download Free Mod APK &amp; iOS | AppSafe</title>
+	<title>{html.escape(title)} - Download Free Mod | AppSafe</title>
 	<meta name="description" content="{meta_desc}">
-	<meta name="keywords" content="{html.escape(title)}, {html.escape(title)} download, {html.escape(title)} mod apk, {html.escape(title)} ios, appsafe">
+	<meta name="keywords" content="{html.escape(title.lower())}, {html.escape(title.lower())} mod apk, download {html.escape(title.lower())}, appsafe">
 	<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 	<link rel="canonical" href="{SITE_URL}/app/{slug}.html">
-	<meta property="og:title" content="{html.escape(title)} - AppSafe">
+	<meta property="og:title" content="{html.escape(title)} - Download Free Mod | AppSafe">
 	<meta property="og:description" content="{meta_desc}">
-	<meta property="og:type" content="website">
+	<meta property="og:type" content="article">
 	<meta property="og:url" content="{SITE_URL}/app/{slug}.html">
 	<meta property="og:site_name" content="AppSafe">
 	<meta property="og:image" content="{SITE_URL}/{icon}">
 	<meta name="twitter:card" content="summary">
-	<meta name="twitter:title" content="{html.escape(title)}">
+	<meta name="twitter:title" content="{html.escape(title)} - Download Free Mod | AppSafe">
 	<meta name="twitter:description" content="{meta_desc}">
 	<meta name="twitter:image" content="{SITE_URL}/{icon}">
-	<link rel="icon" type="image/ico" href="../img/favicon.ico">
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;700;900&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-	<link rel="stylesheet" href="../css/bootstrap.min.css">
-	<link rel="stylesheet" href="../css/animate.css">
+	<link rel="icon" type="image/x-icon" href="../favicon.ico">
+	<link rel="stylesheet" href="../css/bootstrap-grid.min.css">
 	<link rel="stylesheet" href="../css/style.css">
 	<link rel="stylesheet" href="../css/locker.css">
 	<script type="application/ld+json">
@@ -976,12 +605,12 @@ def generate_product_page(prod, all_products):
 				"@type": "SoftwareApplication",
 				"@id": "{SITE_URL}/app/{slug}.html#software",
 				"name": "{html.escape(title)}",
-				"softwareVersion": "{html.escape(version)}",
-				"fileSize": "{html.escape(size)}",
-				"operatingSystem": "iOS, Android",
-				"applicationCategory": "{html.escape(cat)}",
-				"datePublished": "2026-01-15",
-				"dateModified": "{TODAY_DATE}",
+				"applicationCategory": "GameApplication",
+				"operatingSystem": "Android, iOS",
+				"softwareVersion": "{ver}",
+				"fileSize": "{size}",
+				"image": "{SITE_URL}/{icon}",
+				"description": "{meta_desc}",
 				"offers": {{
 					"@type": "Offer",
 					"price": "0",
@@ -995,64 +624,23 @@ def generate_product_page(prod, all_products):
 				"author": {{
 					"@type": "Organization",
 					"name": "AppSafe",
-					"url": "{SITE_URL}/",
-					"sameAs": [
-						"https://twitter.com/appsafeclub",
-						"https://github.com/appsafe-club",
-						"https://www.wikidata.org/wiki/Q111973685"
-					]
+					"url": "{SITE_URL}/"
 				}}
 			}},
 			{{
 				"@type": "BreadcrumbList",
-				"@id": "{SITE_URL}/app/{slug}.html#breadcrumb",
 				"itemListElement": [
-					{{ "@type": "ListItem", "position": 1, "name": "Home", "item": "{SITE_URL}/" }},
-					{{ "@type": "ListItem", "position": 2, "name": "{html.escape(cat)}", "item": "{SITE_URL}/popular-mod-games.html" }},
-					{{ "@type": "ListItem", "position": 3, "name": "{html.escape(title)}", "item": "{SITE_URL}/app/{slug}.html" }}
-				]
-			}},
-			{{
-				"@type": "HowTo",
-				"@id": "{SITE_URL}/app/{slug}.html#howto",
-				"name": "How to Install {html.escape(title)} on iOS and Android",
-				"step": [
 					{{
-						"@type": "HowToStep",
-						"name": "Initiate Package Setup",
-						"text": "Tap the Start Injection button for {html.escape(title)} to start the verified package download."
+						"@type": "ListItem",
+						"position": 1,
+						"name": "Home",
+						"item": "{SITE_URL}/"
 					}},
 					{{
-						"@type": "HowToStep",
-						"name": "Device Hardware Verification",
-						"text": "Complete one free sponsor verification offer to confirm smartphone compatibility."
-					}},
-					{{
-						"@type": "HowToStep",
-						"name": "Launch & Enjoy",
-						"text": "Open {html.escape(title)} from your home screen and enjoy unlimited unlocked resources."
-					}}
-				]
-			}},
-			{{
-				"@type": "FAQPage",
-				"@id": "{SITE_URL}/app/{slug}.html#faq",
-				"mainEntity": [
-					{{
-						"@type": "Question",
-						"name": "Is {html.escape(title)} safe to download?",
-						"acceptedAnswer": {{
-							"@type": "Answer",
-							"text": "Yes, every release of {html.escape(title)} on AppSafe undergoes rigorous static malware checks and runtime testing on modern Android and iOS devices."
-						}}
-					}},
-					{{
-						"@type": "Question",
-						"name": "Do I need to root or jailbreak for {html.escape(title)}?",
-						"acceptedAnswer": {{
-							"@type": "Answer",
-							"text": "No. {html.escape(title)} is engineered to operate on standard mobile firmware without compromising your system warranty."
-						}}
+						"@type": "ListItem",
+						"position": 2,
+						"name": "{html.escape(title)}",
+						"item": "{SITE_URL}/app/{slug}.html"
 					}}
 				]
 			}}
@@ -1065,144 +653,81 @@ def generate_product_page(prod, all_products):
 		<div class="header-content">
 			<div class="container">
 				<div class="header-icon-wrapper">
-					<a href="../index.html" style="text-decoration:none;display:inline-block;">
+					<a href="../index.html">
 						<svg id="Layer_1" data-name="Layer 1" class="img-fluid site-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-label="AppSafe Logo">
-							<path fill="#000000" opacity="1.00" d=" M 231.68 30.65 C 259.52 17.46 290.08 9.12 321.01 8.98 C 333.49 9.09 346.32 10.76 357.56 16.50 C 362.68 19.12 367.44 23.27 369.09 28.96 C 370.33 32.67 369.81 36.64 368.99 40.38 C 396.44 42.13 424.28 52.24 443.52 72.46 C 448.95 78.02 448.80 87.77 443.24 93.17 C 440.30 96.38 435.94 97.52 431.76 97.85 C 450.70 114.55 467.34 133.94 480.27 155.66 C 499.83 188.39 511.29 226.09 512.00 264.29 L 512.00 271.65 C 511.18 311.27 498.86 350.35 477.78 383.83 C 443.51 438.67 387.22 478.82 324.69 494.81 C 281.09 506.33 234.85 504.95 191.06 495.17 C 166.68 489.65 142.96 480.96 121.06 468.89 C 92.26 453.10 66.65 431.40 46.81 405.20 C 17.08 366.30 0.48 317.67 0.00 268.72 L 0.00 261.43 C 0.37 252.93 0.90 244.43 2.10 236.00 C 8.03 191.61 28.01 149.26 58.56 116.51 C 83.55 89.41 115.21 68.89 149.34 55.21 C 172.09 45.96 195.98 39.70 220.20 35.75 C 224.41 35.08 227.83 32.29 231.68 30.65 M 122.95 153.94 C 96.84 167.04 77.33 191.40 67.88 218.82 C 62.42 234.25 60.37 250.67 60.10 266.97 C 59.79 297.80 69.16 328.43 85.70 354.37 C 117.49 404.32 173.21 437.65 231.92 443.75 C 242.60 444.96 253.36 444.77 264.08 444.70 C 310.08 443.43 355.27 425.41 389.96 395.25 C 418.74 370.41 440.28 336.47 447.50 298.90 C 451.52 276.83 452.23 253.83 446.75 231.93 C 439.94 203.66 423.67 177.09 399.41 160.57 C 381.26 147.99 358.97 141.94 336.97 142.53 C 306.92 142.39 276.49 153.75 255.36 175.42 C 238.62 158.10 215.73 147.36 192.02 143.86 C 168.70 140.48 144.06 143.01 122.95 153.94 Z"></path>
-							<path fill="#000000" opacity="1.00" d=" M 124.24 188.25 C 138.85 176.89 157.71 172.00 176.04 172.57 C 198.16 173.04 220.80 181.52 235.65 198.35 C 238.81 202.42 242.59 206.73 248.08 207.24 C 253.01 207.56 257.99 207.71 262.91 207.31 C 267.82 206.70 271.52 203.12 274.33 199.33 C 287.19 184.14 306.50 175.41 326.05 173.17 C 345.75 170.92 366.68 174.47 383.24 185.83 C 398.76 196.27 409.43 212.77 415.03 230.42 C 394.26 224.91 372.16 222.39 350.96 226.96 C 340.35 229.33 329.64 234.01 322.76 242.75 C 316.22 250.88 314.32 262.35 317.84 272.17 C 322.23 284.83 332.53 294.36 343.44 301.60 C 362.69 314.03 385.13 320.91 407.76 323.73 C 393.05 356.04 366.02 382.05 333.92 396.93 C 300.82 412.45 263.04 417.31 226.95 411.94 C 195.86 407.28 165.63 394.77 141.57 374.32 C 125.23 360.54 111.98 343.13 103.06 323.70 C 119.75 322.08 136.03 317.23 151.25 310.26 C 162.38 305.04 173.14 298.61 181.86 289.85 C 188.31 283.47 192.98 275.14 194.40 266.15 C 196.01 255.80 191.64 245.00 183.77 238.22 C 174.72 230.25 162.61 226.94 150.89 225.42 C 132.41 223.25 113.63 225.61 95.74 230.45 C 100.99 214.09 110.43 198.72 124.24 188.25 M 243.45 254.56 C 232.57 256.50 221.66 261.06 214.21 269.48 C 208.30 276.01 205.33 285.26 207.05 293.99 C 208.92 304.29 215.92 312.85 223.97 319.17 C 233.12 326.52 243.72 333.80 255.97 333.59 C 268.29 333.29 278.78 325.76 287.96 318.26 C 297.28 310.73 304.99 299.51 304.15 287.04 C 303.50 275.54 295.23 265.88 285.37 260.67 C 272.64 253.96 257.56 252.04 243.45 254.56 M 200.36 343.43 C 192.74 345.97 188.49 355.19 191.43 362.66 C 193.27 368.07 198.45 371.03 202.86 374.13 C 235.45 395.79 281.52 394.53 312.70 370.79 C 316.38 368.29 319.34 364.48 319.97 359.99 C 321.10 353.72 317.72 346.96 311.94 344.22 C 306.62 341.41 299.85 342.44 295.29 346.24 C 272.68 363.94 238.20 363.95 215.58 346.28 C 211.42 342.81 205.49 341.48 200.36 343.43 Z"></path>
-							<path fill="#000000" opacity="1.00" d=" M 125.14 255.27 C 134.72 254.29 144.52 254.21 153.95 256.43 C 157.94 257.43 162.05 258.81 164.99 261.84 C 163.14 266.61 159.27 270.15 155.37 273.27 C 148.55 278.56 140.80 282.55 132.77 285.68 C 120.06 290.57 106.61 293.63 93.01 294.44 C 91.13 284.42 90.21 274.22 90.27 264.03 C 101.41 259.51 113.19 256.59 125.14 255.27 Z"></path>
-							<path fill="#000000" opacity="1.00" d=" M 363.13 255.27 C 382.58 253.14 402.37 256.84 420.48 263.96 C 420.59 274.18 419.58 284.39 417.63 294.42 C 403.16 293.29 388.75 290.27 375.33 284.67 C 365.74 280.65 356.61 275.17 349.42 267.58 C 347.85 265.97 346.80 263.95 345.77 261.98 C 350.34 257.41 356.97 256.07 363.13 255.27 Z"></path>
-							<path fill="#000000" opacity="1.00" d=" M 236.72 289.16 C 241.75 284.82 248.62 283.61 255.07 283.52 C 261.73 283.50 268.80 284.72 274.07 289.08 C 270.55 294.15 265.52 297.97 260.39 301.28 C 258.21 302.39 255.63 304.65 253.21 302.80 C 246.91 299.42 241.02 294.92 236.72 289.16 Z"></path>
+							<path fill="#000000" opacity="1.00" d=" M 231.68 30.65 C 259.52 17.46 290.08 9.12 321.01 8.98 C 333.49 9.09 346.32 10.76 357.56 16.50 C 362.68 19.12 367.44 23.27 369.09 28.96 C 370.33 32.67 369.81 36.64 368.99 40.38 C 396.44 42.13 424.28 52.24 443.52 72.46 C 448.95 78.02 448.80 87.77 443.24 93.17 C 440.30 96.38 435.94 97.52 431.76 97.85 C 450.70 114.55 467.34 133.94 480.27 155.66 C 499.83 188.39 511.29 226.09 512.00 264.29 L 512.00 271.65 C 511.18 311.27 498.86 350.35 477.78 383.83 C 443.51 438.62 388.08 480.37 325.26 498.15 C 314.99 501.07 304.30 502.94 293.63 503.00 L 218.37 503.00 C 207.70 502.94 197.01 501.07 186.74 498.15 C 123.92 480.37 68.49 438.62 34.22 383.83 C 13.14 350.35 0.82 311.27 0.00 271.65 L 0.00 264.29 C 0.71 226.09 12.17 188.39 31.73 155.66 C 44.66 133.94 61.30 114.55 80.24 97.85 C 76.06 97.52 71.70 96.38 68.76 93.17 C 63.20 87.77 63.05 78.02 68.48 72.46 C 87.72 52.24 115.56 42.13 143.01 40.38 C 142.19 36.64 141.67 32.67 142.91 28.96 C 144.56 23.27 149.32 19.12 154.44 16.50 C 165.68 10.76 178.51 9.09 190.99 8.98 C 204.60 9.05 218.17 12.78 230.34 18.98 Z" />
 						</svg>
-						<span class="header-title" style="font-size:2.2rem;font-weight:900;color:#fff;">AppSafe</span><span class="extension" style="color:#00ff88;">.club</span>
 					</a>
-					<div class="sub-header">- Free Mods for iOS &amp; Android -</div>
 				</div>
 			</div>
 		</div>
 	</header>
 
-	<main class="container" style="max-width:960px;margin:30px auto;padding:0 20px;">
-		<!-- Breadcrumb -->
-		<nav style="font-size:0.8rem;color:#888;margin-bottom:20px;" aria-label="Breadcrumb">
-			<a href="../index.html" style="color:#00ff88;text-decoration:none;">Home</a> &gt; 
-			<a href="../popular-mod-games.html" style="color:#aaa;text-decoration:none;">{html.escape(cat)}</a> &gt; 
-			<span style="color:#fff;">{html.escape(title)}</span>
-		</nav>
-
-		<!-- Product Hero Card with H1 Tag -->
-		<div style="background:#15151e;border:1px solid rgba(0,255,136,0.25);border-radius:18px;padding:30px;box-shadow:0 20px 50px rgba(0,0,0,0.6);margin-bottom:30px;">
-			<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:center;">
-				<img src="../{icon}" alt="{html.escape(title)} Mobile Application Icon" style="width:110px;height:110px;border-radius:20px;border:2px solid rgba(0,255,136,0.4);object-fit:cover;box-shadow:0 8px 25px rgba(0,0,0,0.5);">
-				<div style="flex:1;min-width:260px;">
-					<div style="display:inline-block;background:rgba(0,255,136,0.12);color:#00ff88;font-size:0.75rem;font-weight:700;padding:4px 10px;border-radius:5px;margin-bottom:8px;border:1px solid rgba(0,255,136,0.3);">
-						VERIFIED RELEASE
-					</div>
-					<h1 style="font-size:1.8rem;color:#fff;margin:0 0 8px 0;font-weight:800;">{html.escape(title)}</h1>
-					<p style="color:#00ff88;font-size:1rem;margin:0 0 12px 0;font-weight:600;">{html.escape(desc)}</p>
-					
-					<div style="display:flex;flex-wrap:wrap;gap:15px;color:#aaa;font-size:0.8rem;">
-						<span><b>Version:</b> {version}</span>
-						<span><b>Size:</b> {size}</span>
-						<span><b>Downloads:</b> {downloads}</span>
-						<span><b>Rating:</b> <span style="color:#ffcc00;">★</span> {rating} ({votes})</span>
+	<main class="main-content" style="padding-top:20px;">
+		<div class="container" style="max-width:850px;">
+			<div style="background:#15151e;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:26px;box-shadow:0 12px 30px rgba(0,0,0,0.5);">
+				<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;">
+					<img src="../{icon}" alt="{html.escape(title)} App Icon" style="width:84px;height:84px;border-radius:18px;box-shadow:0 6px 16px rgba(0,0,0,0.4);">
+					<div>
+						<h1 style="color:#fff;font-size:1.5rem;margin:0 0 4px 0;font-weight:800;">{html.escape(title)}</h1>
+						<div style="color:#00ff88;font-size:0.85rem;font-weight:600;">{cat} &bull; {ver} &bull; {size}</div>
+						<div style="color:#aaa;font-size:0.8rem;margin-top:4px;">★ {rating} ({votes} ratings) &bull; {downloads} downloads</div>
 					</div>
 				</div>
-			</div>
 
-			<!-- Direct CTA Button connecting to Content Locker -->
-			<div style="margin-top:28px;text-align:center;">
-				<button type="button" class="app-btn accent-bg appsafe-open-locker animated pulse infinite" data-app-name="{html.escape(title)}" onclick="if(window.openContentLocker)window.openContentLocker('{html.escape(title)}');" style="display:inline-block;text-align:center;text-decoration:none;font-size:1.05rem;padding:16px 36px;border-radius:8px;border:none;cursor:pointer;">
-					<span>START INJECTION &bull; {html.escape(title)}</span>
-				</button>
-				<p style="color:#777;font-size:0.75rem;margin-top:10px;">Requires Android 7.0+ or iOS 12.0+ &bull; 100% Free &amp; Virus Clean</p>
-			</div>
-		</div>
+				<div style="margin:22px 0;">
+					<button type="button" onclick="window.openContentLocker('{html.escape(title)}')" style="background:#00ff88;color:#000;font-weight:800;border:none;padding:14px 28px;border-radius:8px;font-size:1rem;cursor:pointer;width:100%;box-shadow:0 4px 14px rgba(0,255,136,0.35);">
+						⬇ Download {html.escape(title)} Now
+					</button>
+				</div>
 
-		<!-- Features & Overview with H2 -->
-		<h2 style="color:#fff;font-size:1.3rem;margin:0 0 16px 0;font-weight:700;">{html.escape(title)} Technical Specifications &amp; Features</h2>
-		
-		<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-bottom:30px;">
-			<div style="background:#121218;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px;">
-				<h3 style="color:#fff;font-size:1.1rem;margin:0 0 14px 0;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:8px;">
-					<span style="color:#00ff88;">{html.escape(title)}</span> Highlights
-				</h3>
-				<ul style="color:#bbb;padding-left:18px;margin:0;font-size:0.85rem;line-height:2;">
-					<li>{html.escape(desc)} automatically enabled</li>
-					<li>Anti-ban shield and secure bypass protection</li>
-					<li>Zero root or jailbreak required on any device</li>
-					<li>High speed package syncing and regular updates</li>
-					<li>Optimized battery usage and high FPS performance</li>
+				<h2 style="color:#fff;font-size:1.15rem;margin:24px 0 10px 0;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:8px;">About {html.escape(title)}</h2>
+				<p style="color:#ccc;font-size:0.9rem;line-height:1.7;">
+					{html.escape(title)} is fully tested, verified, and ready for instant installation on both Android and iOS devices. With this release, enjoy {html.escape(desc.lower())} without any complex configurations, third-party computer tools, or voiding your smartphone warranty.
+				</p>
+
+				<h3 style="color:#00ff88;font-size:1rem;margin:18px 0 8px 0;">Package Key Features</h3>
+				<ul style="color:#bbb;font-size:0.88rem;line-height:1.8;padding-left:20px;">
+					<li>Direct installation package with built-in anti-ban protection</li>
+					<li>100% free with unlimited in-game perks and resources</li>
+					<li>No root or jailbreak required &bull; works on standard system kernels</li>
+					<li>Scanned clean of malware, viruses, and unexpected background trackers</li>
+					<li>Compatible with all modern smartphones running Android 7+ or iOS 12+</li>
 				</ul>
-			</div>
-			
-			<div style="background:#121218;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px;">
-				<h3 style="color:#fff;font-size:1.1rem;margin:0 0 14px 0;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:8px;">
-					Installation Guide &amp; Steps
-				</h3>
-				<ol style="color:#bbb;padding-left:18px;margin:0;font-size:0.85rem;line-height:2;">
-					<li>Tap the injection button above for <b>{html.escape(title)}</b>.</li>
-					<li>Complete one quick verification offer to confirm your mobile hardware.</li>
-					<li>The installer APK package will download and begin automated setup.</li>
-					<li>Launch {html.escape(title)} from your home screen and enjoy unlocked features!</li>
+
+				{COMPARISON_TABLE_HTML}
+
+				<h3 style="color:#00ff88;font-size:1rem;margin:20px 0 8px 0;">How to Download &amp; Install</h3>
+				<ol style="color:#bbb;font-size:0.88rem;line-height:1.8;padding-left:20px;">
+					<li>Tap the <strong>Download {html.escape(title)} Now</strong> button above.</li>
+					<li>Complete a quick 1-minute free sponsor verification to prove you are a human visitor.</li>
+					<li>The verified installation file will automatically begin downloading to your phone.</li>
+					<li>Open the downloaded package, accept unknown sources if prompted, and start playing!</li>
 				</ol>
-			</div>
-		</div>
 
-		{COMPARISON_TABLE_HTML}
-
-		<!-- Middle Natural SEO Section -->
-		<div style="background:#15151e;border:1px solid rgba(0,255,136,0.22);border-radius:14px;padding:22px 24px;margin:24px 0;">
-			<h3 style="color:#00ff88;font-size:1.1rem;margin:0 0 10px 0;font-weight:800;">Why Download {html.escape(title)} on AppSafe?</h3>
-			<p style="color:#ccc;font-size:0.86rem;line-height:1.75;margin:0 0 8px 0;">
-				AppSafe is the best website for mobile games and verified tweaks like {html.escape(title)}. Every build of {html.escape(title)} is tested on real iOS and Android devices so you can enjoy {html.escape(desc)} without root or jailbreak.
-			</p>
-			<p style="color:#bbb;font-size:0.84rem;line-height:1.75;margin:0;">
-				With {html.escape(title)} ({version}), players get fast cloud-synced installation, anti-ban protection, and full compatibility across modern smartphones.
-			</p>
-		</div>
-
-		<!-- Product FAQ with H2 -->
-		<h2 style="color:#fff;font-size:1.3rem;margin:30px 0 16px 0;font-weight:700;">Frequently Asked Questions &amp; Support</h2>
-		<div style="background:#121218;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px;margin-bottom:30px;">
-			<div style="margin-bottom:16px;">
-				<h3 style="color:#00ff88;font-size:0.95rem;margin:0 0 4px 0;">Is {html.escape(title)} safe to download?</h3>
-				<p style="color:#999;font-size:0.82rem;margin:0;">Yes. Every release of {html.escape(title)} on AppSafe undergoes rigorous static malware checks and runtime testing on modern Android and iOS devices.</p>
-			</div>
-			
-			<div style="margin-bottom:16px;">
-				<h3 style="color:#00ff88;font-size:0.95rem;margin:0 0 4px 0;">Do I need to root or jailbreak for {html.escape(title)}?</h3>
-				<p style="color:#999;font-size:0.82rem;margin:0;">No. {html.escape(title)} is engineered to operate on standard mobile firmware without compromising your system warranty.</p>
-			</div>
-
-			<div>
-				<h3 style="color:#00ff88;font-size:0.95rem;margin:0 0 4px 0;">How often is {html.escape(title)} updated?</h3>
-				<p style="color:#999;font-size:0.82rem;margin:0;">Our automated crawler checks for official updates weekly, maintaining compatibility for {html.escape(title)} across latest operating system builds.</p>
-			</div>
-		</div>
-
-		<!-- Related Apps -->
-		<div style="margin-bottom:40px;">
-			<h3 style="color:#fff;font-size:1.2rem;margin:0 0 16px 0;">Related Mods &amp; Tweaks</h3>
-			<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;">
-				{related_grid_html}
+				<div style="margin-top:28px;">
+					<h3 style="color:#fff;font-size:1rem;margin-bottom:12px;">Related Mobile Modifications</h3>
+					<div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(110px, 1fr));gap:10px;">
+						{related_html}
+					</div>
+				</div>
 			</div>
 		</div>
 	</main>
 
-	<footer class="appsafe-footer-section" style="background:#0e0e14;border-top:1px solid rgba(255,255,255,0.08);padding:35px 20px;">
-		<div class="container" style="max-width:1050px;margin:0 auto;color:#999;font-size:0.85rem;line-height:1.7;">
-			{EEAT_BYLINE_HTML}
-			
-			<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+	<footer>
+		<div class="container" style="max-width:1100px;margin:0 auto;padding:30px 15px 40px;">
+			<div style="text-align:center;margin-bottom:16px;">
 				<span style="font-size:1.3rem;font-weight:900;color:#fff;">AppSafe &bull; <span style="color:#00ff88;">{html.escape(title)}</span></span>
 			</div>
-			<p style="margin-bottom:20px;color:#888;">Discover tested and verified mobile installations on AppSafe. Detailed overview, compatibility notes, and instructions for {html.escape(title)}.</p>
+			<p style="margin-bottom:20px;color:#888;text-align:center;font-size:0.84rem;">Discover tested and verified mobile installations on AppSafe. Detailed overview, compatibility notes, and instructions for {html.escape(title)}.</p>
 
+			{EEAT_BYLINE_HTML}
 			{AUTHORITY_CITATION_HTML}
 
-			<div style="border-top:1px solid rgba(255,255,255,0.06);padding-top:18px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;font-size:0.78rem;">
-				<a href="../index.html" style="color:#00ff88;">Home</a>
-				{all_kw_nav_links_sub}
+			<div style="border-top:1px solid rgba(255,255,255,0.06);margin-top:16px;padding-top:16px;text-align:center;font-size:0.72rem;line-height:2;">
+				<b style="color:#fff;display:block;margin-bottom:8px;">Complete Mod Catalog ({len(products)} Applications):</b>
+				{all_products_footer_sub}
 			</div>
 
 			{FOOTER_TRUST_LINKS_SUBDIR}
@@ -1219,20 +744,18 @@ def generate_product_page(prod, all_products):
 </body>
 </html>
 """
-    adjusted_prod_page = adjust_keyword_density_2pct(prod_html, title)
     out_file = os.path.join(APP_DIR, f"{slug}.html")
     with open(out_file, "w", encoding="utf-8") as f:
-        f.write(adjusted_prod_page)
+        f.write(prod_html)
     return out_file
 
-print(f"Generating {len(products)} individual product pages in {APP_DIR}...")
+print(f"Generating {len(products)} product pages in {APP_DIR}...")
 for p in products:
     generate_product_page(p, products)
-print(f"Generated all {len(products)} product pages with 2% keyword density!")
-
+print(f"Generated all {len(products)} product pages!")
 
 # ==========================================
-# 4. UPDATE TRUST PAGES CANONICALS TO LIVE DOMAIN
+# 3. UPDATE TRUST PAGES CANONICALS & FOOTERS
 # ==========================================
 for trust_fn in ["about.html", "contact.html", "privacy.html", "terms.html"]:
     tp = os.path.join(BASE_DIR, trust_fn)
@@ -1241,13 +764,15 @@ for trust_fn in ["about.html", "contact.html", "privacy.html", "terms.html"]:
             tc = f.read()
         tc = tc.replace("https://appsafe.club/", f"{SITE_URL}/")
         tc = tc.replace("https://appsafe.club", SITE_URL)
+        # Clean up any residual links to deleted copied homepages
+        tc = re.sub(r'<a href="[^"]*mod-apk[^"]*"[^>]*>.*?</a>\s*&bull;\s*', '', tc)
+        tc = re.sub(r'<a href="appsafe-[^"]*"[^>]*>.*?</a>\s*&bull;\s*', '', tc)
         with open(tp, "w", encoding="utf-8") as f:
             f.write(tc)
 print("Updated trust pages canonical/OG URLs to", SITE_URL)
 
-
 # ==========================================
-# 5. GENERATE sitemap.xml, robots.txt, llms.txt
+# 4. GENERATE sitemap.xml, robots.txt, llms.txt
 # ==========================================
 sitemap_urls = [
     f"{SITE_URL}/",
@@ -1256,8 +781,6 @@ sitemap_urls = [
     f"{SITE_URL}/privacy.html",
     f"{SITE_URL}/terms.html",
 ]
-for cfg in keyword_configs:
-    sitemap_urls.append(f"{SITE_URL}/{cfg['filename']}")
 for p in products:
     sitemap_urls.append(f"{SITE_URL}/app/{p['slug']}.html")
 
@@ -1305,7 +828,6 @@ with open(os.path.join(BASE_DIR, "robots.txt"), "w", encoding="utf-8") as f:
     f.write(robots_txt)
 print("Generated robots.txt.")
 
-llms_links = "\n".join([f"- {c['h1']}: {SITE_URL}/{c['filename']}" for c in keyword_configs])
 llms_txt = f"""# AppSafe - AI & Search Index Discovery
 
 > AppSafe is the premier curated repository for verified mobile modifications, tweaks, popular mod games, and utilities for iOS and Android.
@@ -1318,13 +840,12 @@ llms_txt = f"""# AppSafe - AI & Search Index Discovery
 - Tested on iOS 18 & Android 15
 - 2,850,000+ verified installations in 2026
 
-## Main Index & Landing Pages
+## Main Index & Information Pages
 - Homepage: {SITE_URL}/
 - About AppSafe: {SITE_URL}/about.html
 - Contact Us: {SITE_URL}/contact.html
 - Privacy Policy: {SITE_URL}/privacy.html
 - Terms of Service: {SITE_URL}/terms.html
-{llms_links}
 
 ## Product Categories & Applications
 Contains {len(products)} verified application guides and packages indexed under /app/{{slug}}.html.

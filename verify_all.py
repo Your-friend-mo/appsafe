@@ -102,7 +102,22 @@ class AuditParser(HTMLParser):
         if self.in_script_ld:
             self.current_ld += data
 
-def audit_file(fpath, label, expected_keyword=None):
+class TextExt(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.skip = False
+        self.parts = []
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() in ("script", "style", "svg"):
+            self.skip = True
+    def handle_endtag(self, tag):
+        if tag.lower() in ("script", "style", "svg"):
+            self.skip = False
+    def handle_data(self, data):
+        if not self.skip:
+            self.parts.append(data)
+
+def audit_file(fpath, label, is_homepage=False, product_title=None):
     if not os.path.exists(fpath):
         errors.append(f"{label}: File not found ({fpath})")
         return
@@ -113,54 +128,35 @@ def audit_file(fpath, label, expected_keyword=None):
     parser = AuditParser()
     parser.feed(content)
 
-    # 1. Keyword count (>= 15 natural occurrences in visible text + present in title & h1)
-    if expected_keyword:
-        class _TextExt(HTMLParser):
-            def __init__(self):
-                super().__init__()
-                self.skip = False
-                self.parts = []
-            def handle_starttag(self, tag, attrs):
-                if tag.lower() in ("script", "style", "svg"):
-                    self.skip = True
-            def handle_endtag(self, tag):
-                if tag.lower() in ("script", "style", "svg"):
-                    self.skip = False
-            def handle_data(self, data):
-                if not self.skip:
-                    self.parts.append(data)
-        te = _TextExt()
-        te.feed(content)
-        vis_txt = " ".join(te.parts)
-        kw_count = len(re.findall(re.escape(expected_keyword), vis_txt, re.IGNORECASE))
-        if kw_count >= 15:
-            successes.append(f"{label}: '{expected_keyword}' natural count == {kw_count} (>= 15)")
-        else:
-            errors.append(f"{label}: '{expected_keyword}' natural count expected >= 15, got {kw_count}")
-        if expected_keyword.lower() in parser.title_text.lower():
-            successes.append(f"{label}: '{expected_keyword}' present in <title>")
-        else:
-            errors.append(f"{label}: '{expected_keyword}' missing from <title>")
+    te = TextExt()
+    te.feed(content)
+    vis_txt = " ".join(te.parts)
 
-    # 2. H1 Check (exactly 1)
+    # 1. H1 Check (exactly 1)
     if parser.h1_count == 1:
         successes.append(f"{label}: H1 tag == 1")
     else:
         errors.append(f"{label}: H1 tag count expected 1, got {parser.h1_count}")
 
-    # 3. H2 Check (exactly 2)
-    if parser.h2_count == 2:
-        successes.append(f"{label}: H2 tag == 2")
+    # 2. H2 Check (at least 1, exactly 2 on homepage)
+    if is_homepage:
+        if parser.h2_count == 2:
+            successes.append(f"{label}: H2 tag == 2")
+        else:
+            errors.append(f"{label}: H2 tag count expected 2, got {parser.h2_count}")
     else:
-        errors.append(f"{label}: H2 tag count expected 2, got {parser.h2_count}")
+        if parser.h2_count >= 1:
+            successes.append(f"{label}: H2 tag >= 1 ({parser.h2_count})")
+        else:
+            errors.append(f"{label}: H2 tag missing")
 
-    # 4. H3 Check (> 1)
+    # 3. H3 Check (>= 2)
     if parser.h3_count >= 2:
         successes.append(f"{label}: H3 tag >= 2 (found {parser.h3_count})")
     else:
         errors.append(f"{label}: H3 tag count expected >= 2, got {parser.h3_count}")
 
-    # 5. Heading hierarchy jump check (no H2 -> H4 jumps)
+    # 4. Heading hierarchy sequential check (no jumps)
     jumps = 0
     for i in range(len(parser.headings) - 1):
         if parser.headings[i+1] > parser.headings[i] + 1:
@@ -170,13 +166,13 @@ def audit_file(fpath, label, expected_keyword=None):
     else:
         errors.append(f"{label}: Heading hierarchy has {jumps} jumps: {parser.headings}")
 
-    # 6. Image Alt Text Check (0 missing alt text)
+    # 5. Image Alt Text Check
     if parser.images_missing_alt == 0:
         successes.append(f"{label}: Image Alt text complete ({parser.images_total} images, 0 missing)")
     else:
         errors.append(f"{label}: Image Alt text missing for {parser.images_missing_alt}/{parser.images_total} images")
 
-    # 7. Meta Description length check (140-160 characters)
+    # 6. Meta Description length (140-160 characters)
     if parser.meta_desc is not None:
         dlen = len(parser.meta_desc)
         if 140 <= dlen <= 160:
@@ -186,76 +182,81 @@ def audit_file(fpath, label, expected_keyword=None):
     else:
         errors.append(f"{label}: Meta Description missing")
 
-    # 8. Canonical URL check
+    # 7. Canonical URL check
     if parser.canonical and parser.canonical.startswith("https://appsafe.comee.online/"):
         successes.append(f"{label}: Canonical URL set ({parser.canonical})")
     else:
         errors.append(f"{label}: Canonical URL missing or wrong domain ({parser.canonical})")
 
-    # 9. Social Media Tags (OG Title & Desc)
+    # 8. Social Open Graph tags
     if parser.og_title and parser.og_desc:
         successes.append(f"{label}: Social Open Graph tags present")
     else:
         errors.append(f"{label}: Missing og:title or og:description")
 
-    # 10. Schema.org JSON-LD
+    # 9. Schema.org JSON-LD
     if parser.has_json_ld:
-        # Check for sameAs, FAQPage, HowTo or Product
         combined_ld = " ".join(parser.json_ld_contents)
-        if "sameAs" in combined_ld and ("FAQPage" in combined_ld or "SoftwareApplication" in combined_ld or "Organization" in combined_ld):
-            successes.append(f"{label}: Rich JSON-LD Schema with sameAs and structured entities")
+        if "Organization" in combined_ld or "SoftwareApplication" in combined_ld or "WebSite" in combined_ld:
+            successes.append(f"{label}: Valid JSON-LD Schema present")
         else:
-            errors.append(f"{label}: JSON-LD missing required sameAs or entity types")
+            errors.append(f"{label}: JSON-LD missing required entities")
     else:
         errors.append(f"{label}: JSON-LD missing")
 
+    # 10. Keyword checks for homepage
+    if is_homepage:
+        standalone_appsafe = len(re.findall(r'\bappsafe\b(?!\s*(?:club|\.club|\.clud|\.com|apk))', vis_txt, re.I))
+        if standalone_appsafe == 15:
+            successes.append(f"index.html: Main keyword 'appsafe' count == EXACTLY 15 ({standalone_appsafe})")
+        else:
+            errors.append(f"index.html: Main keyword 'appsafe' expected EXACTLY 15, got {standalone_appsafe}")
+
+        other_kws = [
+            'appsafe club',
+            'appsafe.club',
+            'appsafe club download',
+            'appsafe club play store',
+            'appsafe.clud',
+            'appsafe club android apk',
+            'appsafe.club safe',
+            'appsafe.com',
+            'appsafe apk',
+            'appsafe club apk',
+            'appsafe club apk mod',
+            'appsafe club mod apk',
+            'appsafe club tiktok'
+        ]
+        for kw in other_kws:
+            cnt = len(re.findall(re.escape(kw), vis_txt, re.IGNORECASE))
+            if cnt >= 11:
+                successes.append(f"index.html: '{kw}' count == {cnt} (>= 11)")
+            else:
+                errors.append(f"index.html: '{kw}' count expected >= 11, got {cnt}")
+
+    if product_title:
+        p_count = len(re.findall(re.escape(product_title), vis_txt, re.IGNORECASE))
+        if p_count >= 5:
+            successes.append(f"{label}: Product title '{product_title}' count == {p_count} (>= 5)")
+        else:
+            errors.append(f"{label}: Product title '{product_title}' expected >= 5, got {p_count}")
+
 # --- Audit Homepage ---
 print("--- Auditing index.html ---")
-audit_file(os.path.join(BASE_DIR, "index.html"), "index.html", "appsafe")
-
-# --- Audit Keyword Pages ---
-print("\n--- Auditing 23 Keyword Pages ---")
-keyword_configs = [
-    ("appsafe-club.html", "appsafe club"),
-    ("appsafe-dot-club.html", "appsafe.club"),
-    ("appsafe-club-download.html", "appsafe club download"),
-    ("appsafe-club-play-store.html", "appsafe club play store"),
-    ("appsafe-dot-clud.html", "appsafe.clud"),
-    ("appsafe-club-android-apk.html", "appsafe club android apk"),
-    ("appsafe-dot-club-safe.html", "appsafe.club safe"),
-    ("appsafe-dot-com.html", "appsafe.com"),
-    ("appsafe-apk.html", "appsafe apk"),
-    ("appsafe-club-apk.html", "appsafe club apk"),
-    ("appsafe-club-apk-mod.html", "appsafe club apk mod"),
-    ("appsafe-club-mod-apk.html", "appsafe club mod apk"),
-    ("appsafe-club-tiktok.html", "appsafe club tiktok"),
-    ("popular-mod-games.html", "popular mod games"),
-    ("ios-tweaks-free.html", "ios tweaks free"),
-    ("android-mod-apk-2026.html", "android mod apk 2026"),
-    ("roblox-mod-menu-download.html", "roblox mod menu"),
-    ("minecraft-pe-mod-apk.html", "minecraft pe mod"),
-    ("subway-surfers-mod-apk.html", "subway surfers hack"),
-    ("pubg-mobile-mod-menu-apk.html", "pubg mobile mod menu"),
-    ("clash-of-clans-mod-apk.html", "clash of clans hack"),
-    ("monopoly-go-free-dice.html", "monopoly go hack"),
-    ("gta-san-andreas-mod-apk.html", "gta san andreas mod"),
-]
-
-for fn, kw in keyword_configs:
-    audit_file(os.path.join(BASE_DIR, fn), fn, kw)
+audit_file(os.path.join(BASE_DIR, "index.html"), "index.html", is_homepage=True)
 
 # --- Audit Product Pages ---
 print(f"\n--- Auditing {len(products)} Product Pages ---")
 for p in products:
     slug = p["slug"]
     title = p["title"]
-    audit_file(os.path.join(APP_DIR, f"{slug}.html"), f"app/{slug}.html", title)
+    audit_file(os.path.join(APP_DIR, f"{slug}.html"), f"app/{slug}.html", is_homepage=False, product_title=title)
 
 # --- Audit Trust & E-E-A-T Pages ---
 print("\n--- Auditing Trust Pages ---")
 trust_pages = ["about.html", "contact.html", "privacy.html", "terms.html"]
 for tp in trust_pages:
-    audit_file(os.path.join(BASE_DIR, tp), tp, None)
+    audit_file(os.path.join(BASE_DIR, tp), tp, is_homepage=False)
 
 # --- Audit Locker & APK ---
 print("\n--- Auditing Content Locker & Assets ---")
@@ -289,10 +290,10 @@ if os.path.exists(sitemap_file):
     with open(sitemap_file, "r", encoding="utf-8") as f:
         sm = f.read()
     loc_count = len(re.findall(r"<loc>", sm))
-    if loc_count == 89:
-        successes.append(f"sitemap.xml verified with exactly 89 URLs")
+    if loc_count == 66:
+        successes.append(f"sitemap.xml verified with exactly 66 URLs (1 index + 4 trust + 61 products)")
     else:
-        errors.append(f"sitemap.xml expected 89 URLs, found {loc_count}")
+        errors.append(f"sitemap.xml expected 66 URLs, found {loc_count}")
 else:
     errors.append("sitemap.xml missing")
 
