@@ -11,11 +11,11 @@
 - 2,850,000+ verified installations in 2026
 
 ## Main Index & Information Pages
-- Homepage: https://appsafe.comee.online/
-- About AppSafe: https://appsafe.comee.online/about.html
-- Contact Us: https://appsafe.comee.online/contact.html
-- Privacy Policy: https://appsafe.comee.online/privacy.html
-- Terms of Service: https://appsafe.comee.online/terms.html
+- Homepage: https://appsafe.comdi.shop/
+- About AppSafe: https://appsafe.comdi.shop/about.html
+- Contact Us: https://appsafe.comdi.shop/contact.html
+- Privacy Policy: https://appsafe.comdi.shop/privacy.html
+- Terms of Service: https://appsafe.comdi.shop/terms.html
 
 ## Product Categories & Applications
 Contains 61 verified application guides and packages indexed under /app/{slug}.html.

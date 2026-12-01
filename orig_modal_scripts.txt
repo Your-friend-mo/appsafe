@@ -1,0 +1,37 @@
+<div id="app-modal-holder" class="mfp-hide">
+		<div class="app-modal-holder-content">
+			<div class="app-modal-holder-top-wrapper accent-bg">
+				<div class="mockup-holder">
+					<img class="img-fluid mockup-icon" alt="AppSafe Verified Application Icon" src="img/preview1.jpg">
+					<p class="title-under"></p>
+					<img src="img/phone-mockup.svg" class="phone-mockup img-fluid" alt="AppSafe Verified Phone Mockup Preview">
+				</div>
+			</div>
+			<div class="app-modal-holder-bottom-wrapper">
+				<h3 style="font-size:1.5rem;color:#fff;margin:0 0 10px 0;">Injection required!</h3>
+				<p>Follow the instructions on the next screen to Install.</p>
+				<div class="app-btn-wrapper">
+					<div id="inject-now" class="app-btn accent-bg animated pulse infinite"><span>Start injection</span></div>
+				</div>
+				<div style="margin-top:14px;">
+					<a id="modal-details-link" href="#" class="direct-link" style="color:#00ff88;font-size:0.8rem;text-decoration:underline;">Or read full technical specifications &amp; guide &rarr;</a>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div id="process-holder" style="display: none;">
+		<div class="processing-wrapper">
+			<div class="processing-title">Processing</div>
+			<div class="processing-msg">Connecting with your phone...</div>
+			<div id="progressBarConsole" class="console-loadbar">
+				<div class="accent-bg" style="width: 0%;">0%</div>
+			</div>
+		</div>
+	</div>
+
+	<script src="js/jquery-2.1.4.min.js"></script>
+	<script src="js/jquery.magnific-popup.min.js"></script>
+	<script src="js/locker.js"></script>
+	<script src="js/main.js"></script>
+	<script src="js/search.js"></script>

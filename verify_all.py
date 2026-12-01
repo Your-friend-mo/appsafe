@@ -183,7 +183,7 @@ def audit_file(fpath, label, is_homepage=False, product_title=None):
         errors.append(f"{label}: Meta Description missing")
 
     # 7. Canonical URL check
-    if parser.canonical and parser.canonical.startswith("https://appsafe.comee.online/"):
+    if parser.canonical and parser.canonical.startswith("https://appsafe.comdi.shop/"):
         successes.append(f"{label}: Canonical URL set ({parser.canonical})")
     else:
         errors.append(f"{label}: Canonical URL missing or wrong domain ({parser.canonical})")

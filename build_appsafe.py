@@ -8,8 +8,14 @@ BASE_DIR = r"c:\Users\m\Documents\appsafe"
 APP_DIR = os.path.join(BASE_DIR, "app")
 os.makedirs(APP_DIR, exist_ok=True)
 
-SITE_URL = "https://appsafe.comee.online"
-TODAY_DATE = "2026-11-30"
+SITE_URL = "https://appsafe.comdi.shop"
+TODAY_DATE = "2026-12-01"
+
+with open(os.path.join(BASE_DIR, "orig_header.txt"), "r", encoding="utf-8") as f:
+    ORIG_HEADER_HTML = f.read()
+
+with open(os.path.join(BASE_DIR, "orig_modal_scripts.txt"), "r", encoding="utf-8") as f:
+    ORIG_MODAL_SCRIPTS_HTML = f.read()
 
 with open(os.path.join(BASE_DIR, "products.json"), "r", encoding="utf-8") as f:
     products = json.load(f)
@@ -313,8 +319,15 @@ home_html = f"""<!DOCTYPE html>
 	<meta name="twitter:title" content="AppSafe - iOS &amp; Android Tweaks">
 	<meta name="twitter:description" content="{home_meta_desc}">
 	<meta name="twitter:image" content="{SITE_URL}/img/favicon.ico">
-	<link rel="icon" type="image/x-icon" href="favicon.ico">
-	<link rel="stylesheet" href="css/bootstrap-grid.min.css">
+	<link rel="icon" type="image/ico" href="img/favicon.ico">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;700;900&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+	<link rel="stylesheet" href="css/bootstrap.min.css">
+	<link rel="stylesheet" href="css/animate.css">
+	<link rel="stylesheet" href="css/magnific-popup.css">
 	<link rel="stylesheet" href="css/style.css">
 	<link rel="stylesheet" href="css/locker.css">
 	<script type="application/ld+json">
@@ -398,73 +411,62 @@ home_html = f"""<!DOCTYPE html>
 	</script>
 </head>
 <body>
-	<header>
-		<div class="header-content">
-			<div class="container">
-				<div class="header-icon-wrapper">
-					<svg id="Layer_1" data-name="Layer 1" class="img-fluid site-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-label="AppSafe Logo Icon">
-						<defs></defs>
-						<path fill="#000000" opacity="1.00" d=" M 231.68 30.65 C 259.52 17.46 290.08 9.12 321.01 8.98 C 333.49 9.09 346.32 10.76 357.56 16.50 C 362.68 19.12 367.44 23.27 369.09 28.96 C 370.33 32.67 369.81 36.64 368.99 40.38 C 396.44 42.13 424.28 52.24 443.52 72.46 C 448.95 78.02 448.80 87.77 443.24 93.17 C 440.30 96.38 435.94 97.52 431.76 97.85 C 450.70 114.55 467.34 133.94 480.27 155.66 C 499.83 188.39 511.29 226.09 512.00 264.29 L 512.00 271.65 C 511.18 311.27 498.86 350.35 477.78 383.83 C 443.51 438.62 388.08 480.37 325.26 498.15 C 314.99 501.07 304.30 502.94 293.63 503.00 L 218.37 503.00 C 207.70 502.94 197.01 501.07 186.74 498.15 C 123.92 480.37 68.49 438.62 34.22 383.83 C 13.14 350.35 0.82 311.27 0.00 271.65 L 0.00 264.29 C 0.71 226.09 12.17 188.39 31.73 155.66 C 44.66 133.94 61.30 114.55 80.24 97.85 C 76.06 97.52 71.70 96.38 68.76 93.17 C 63.20 87.77 63.05 78.02 68.48 72.46 C 87.72 52.24 115.56 42.13 143.01 40.38 C 142.19 36.64 141.67 32.67 142.91 28.96 C 144.56 23.27 149.32 19.12 154.44 16.50 C 165.68 10.76 178.51 9.09 190.99 8.98 C 204.60 9.05 218.17 12.78 230.34 18.98 Z" />
-					</svg>
-				</div>
+	{ORIG_HEADER_HTML}
+
+	<section class="live-search-section">
+		<div class="container-fluid">
+			<div class="live-search-wrapper">
+				<form id="live-search" action="" class="styled" method="post" onsubmit="return false;">
+					<fieldset>
+						<i class="fas fa-search accent-color" aria-hidden="true"></i>
+						<input type="text" class="sp-input" id="filter" value="" placeholder="Search...">
+					</fieldset>
+				</form>
 			</div>
 		</div>
-	</header>
-	
-	<main class="main-content">
-		<div class="container">
-			<h1 class="main-title" style="color:#fff;font-size:1.6rem;font-weight:800;text-align:center;margin:18px 0 6px 0;">AppSafe &bull; Verified iOS &amp; Android Tweaks &amp; Mod APK Library</h1>
-			<p class="main-subtitle" style="color:#aaa;text-align:center;font-size:0.9rem;margin-bottom:24px;">Discover verified mobile modifications, unlimited game unlocks, and premium utilities on the official directory.</p>
-			
-			<div class="search-input-wrapper">
-				<input type="text" id="searchInput" class="search-input" placeholder="Search..." autocomplete="off">
-				<button type="button" class="search-btn-clear" id="searchClearBtn" style="display:none;" aria-label="Clear Search">&times;</button>
-			</div>
-			
-			<div class="filter-wrapper">
-				<button class="filter-btn active" data-filter="all">All ({len(products)})</button>
-				<button class="filter-btn" data-filter="Game Mod">Games</button>
-				<button class="filter-btn" data-filter="Utility">Apps &amp; Utilities</button>
-			</div>
-			
+	</section>
+
+	<section class="app-line-grid-section">
+		<div class="container-fluid">
 			<div class="app-line-grid-wrapper">
-				<ul class="app-line-grid-ul" id="appList">
+				<h2 style="font-size:1.3rem;color:#fff;margin:0 0 14px 0;font-weight:700;">AppSafe Featured Applications &amp; Mobile Modifications</h2>
+				<ul class="app-line-grid">
 					{home_rows_html}
 				</ul>
 			</div>
-
-			<!-- SEO MIDDLE & COMPLETE GUIDE SECTION (11 THEMATIC BLOCKS) -->
-			<section class="seo-middle-section" style="max-width:1050px;margin:34px auto;padding:0 15px;">
-				<h2 style="color:#00ff88;font-size:1.35rem;font-weight:800;margin-bottom:14px;text-align:center;">AppSafe Official Mobile Mod Directory &amp; Security Standards</h2>
-				<p style="color:#aaa;font-size:0.9rem;text-align:center;margin-bottom:24px;">Complete technical breakdown, device compatibility walkthrough, and verification standards for mobile gaming modifications.</p>
-
-				{COMPARISON_TABLE_HTML}
-
-				<div class="seo-guide-cards-container" style="margin-top:28px;">
-					{seo_guide_section_html}
-				</div>
-
-				<div style="background:#15151e;border:1px solid rgba(0,255,136,0.18);border-radius:12px;padding:24px;margin-top:24px;">
-					<h2 style="color:#00ff88;font-size:1.25rem;font-weight:800;margin-top:0;margin-bottom:16px;">Frequently Asked Questions About AppSafe</h2>
-					
-					<div class="faq-item" style="margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.06);padding-bottom:12px;">
-						<h3 style="color:#fff;font-size:0.98rem;margin:0 0 6px 0;font-weight:700;">What makes this mobile repository reliable?</h3>
-						<p style="color:#bbb;font-size:0.86rem;line-height:1.7;margin:0;">Every uploaded package undergoes static code analysis, signature checking, and live device emulation before being approved for download.</p>
-					</div>
-
-					<div class="faq-item" style="margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.06);padding-bottom:12px;">
-						<h3 style="color:#fff;font-size:0.98rem;margin:0 0 6px 0;font-weight:700;">Do I need to root or jailbreak my smartphone?</h3>
-						<p style="color:#bbb;font-size:0.86rem;line-height:1.7;margin:0;">No. All applications and games are compiled to execute in standard user sandbox mode without compromising your phone system partition.</p>
-					</div>
-
-					<div class="faq-item" style="margin-bottom:0;padding-bottom:0;">
-						<h3 style="color:#fff;font-size:0.98rem;margin:0 0 6px 0;font-weight:700;">How frequently are new game updates released?</h3>
-						<p style="color:#bbb;font-size:0.86rem;line-height:1.7;margin:0;">New versions are synced within 24 hours of official app store updates to maintain uninterrupted in-game connectivity and anti-ban shields.</p>
-					</div>
-				</div>
-			</section>
 		</div>
-	</main>
+	</section>
+
+	<!-- SEO MIDDLE & COMPLETE GUIDE SECTION (11 THEMATIC BLOCKS) -->
+	<section class="seo-middle-section" style="max-width:1050px;margin:34px auto;padding:0 15px;">
+		<h2 style="color:#00ff88;font-size:1.35rem;font-weight:800;margin-bottom:14px;text-align:center;">AppSafe Official Mobile Mod Directory &amp; Security Standards</h2>
+		<p style="color:#aaa;font-size:0.9rem;text-align:center;margin-bottom:24px;">Complete technical breakdown, device compatibility walkthrough, and verification standards for mobile gaming modifications.</p>
+
+		{COMPARISON_TABLE_HTML}
+
+		<div class="seo-guide-cards-container" style="margin-top:28px;">
+			{seo_guide_section_html}
+		</div>
+
+		<div style="background:#15151e;border:1px solid rgba(0,255,136,0.18);border-radius:12px;padding:24px;margin-top:24px;">
+			<h3 style="color:#00ff88;font-size:1.25rem;font-weight:800;margin-top:0;margin-bottom:16px;">Frequently Asked Questions About AppSafe</h3>
+			
+			<div class="faq-item" style="margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.06);padding-bottom:12px;">
+				<h4 style="color:#fff;font-size:0.98rem;margin:0 0 6px 0;font-weight:700;">What makes this mobile repository reliable?</h4>
+				<p style="color:#bbb;font-size:0.86rem;line-height:1.7;margin:0;">Every uploaded package undergoes static code analysis, signature checking, and live device emulation before being approved for download.</p>
+			</div>
+
+			<div class="faq-item" style="margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.06);padding-bottom:12px;">
+				<h4 style="color:#fff;font-size:0.98rem;margin:0 0 6px 0;font-weight:700;">Do I need to root or jailbreak my smartphone?</h4>
+				<p style="color:#bbb;font-size:0.86rem;line-height:1.7;margin:0;">No. All applications and games are compiled to execute in standard user sandbox mode without compromising your phone system partition.</p>
+			</div>
+
+			<div class="faq-item" style="margin-bottom:0;padding-bottom:0;">
+				<h4 style="color:#fff;font-size:0.98rem;margin:0 0 6px 0;font-weight:700;">How frequently are new game updates released?</h4>
+				<p style="color:#bbb;font-size:0.86rem;line-height:1.7;margin:0;">New versions are synced within 24 hours of official app store updates to maintain uninterrupted in-game connectivity and anti-ban shields.</p>
+			</div>
+		</div>
+	</section>
 	
 	<footer>
 		<div class="container" style="max-width:1100px;margin:0 auto;padding:30px 15px 40px;">
@@ -490,49 +492,7 @@ home_html = f"""<!DOCTYPE html>
 		</div>
 	</footer>
 
-	<div class="app-modal-holder" style="display:none;">
-		<div class="app-modal-holder-content">
-			<div class="app-modal-holder-top-wrapper accent-bg">
-				<div class="mockup-holder">
-					<img class="img-fluid mockup-icon" alt="Verified Application Icon" src="img/preview1.jpg">
-					<p class="title-under"></p>
-					<img src="img/phone-mockup.svg" class="phone-mockup img-fluid" alt="Verified Phone Mockup Preview">
-				</div>
-			</div>
-			<div class="app-modal-holder-bottom-wrapper">
-				<div class="container-fluid">
-					<div class="row">
-						<div class="col-8">
-							<h3 class="modal-app-title"></h3>
-							<div class="modal-app-author accent-color" style="color: rgb(0, 255, 136);">Verified Mod</div>
-						</div>
-						<div class="col-4">
-							<div class="modal-app-stars">
-								<svg class="img-fluid star-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-label="Rating Star Icon"><path fill="#000000" opacity="1.00" d=" M 244.35 15.68 C 248.86 16.53 253.25 18.91 256.40 22.36 C 260.48 26.68 263.15 32.22 265.48 37.60 C 285.50 82.72 305.65 127.78 325.75 172.86 C 327.35 176.43 328.78 180.12 331.43 183.07 C 334.34 185.87 338.31 187.35 342.20 188.02 C 389.96 195.42 437.76 202.62 485.50 210.12 C 496.08 211.75 506.77 217.70 510.63 227.77 C 514.86 238.45 509.30 250.75 501.76 258.46 C 466.86 293.44 431.95 328.41 397.02 363.37 C 392.36 368.10 388.94 374.37 389.04 381.16 C 397.10 429.07 405.02 477.00 413.25 524.88 C 414.94 534.90 410.68 545.36 401.95 550.84 C 392.93 556.45 380.99 555.08 372.48 549.46 C 330.13 526.46 287.89 503.26 245.58 480.20 C 239.98 477.17 233.15 476.32 227.09 478.43 C 185.49 501.12 144.11 524.23 102.59 547.07 C 93.99 552.02 83.13 553.28 73.84 548.88 C 64.63 544.40 58.74 534.69 59.88 524.57 C 67.87 476.81 75.87 429.06 83.84 381.30 C 84.85 374.96 82.35 368.68 78.17 364.13 C 43.41 328.91 8.52 293.81 -26.33 258.65 C -34.42 250.89 -39.99 238.48 -35.80 227.64 C -31.78 217.43 -20.91 211.58 -10.19 210.02 C 37.60 202.51 85.46 195.34 133.28 187.97 C 137.40 187.26 141.52 185.73 144.49 182.72 C 147.23 179.61 148.65 175.64 150.36 171.85 C 170.43 126.86 190.49 81.87 210.53 36.87 C 214.63 27.81 222.18 20.30 231.68 16.92 C 235.66 15.53 239.98 15.11 244.35 15.68 Z" />
-								</svg>
-								<span class="modal-app-rating"></span>
-							</div>
-						</div>
-					</div>
-					<div class="row">
-						<div class="col-12">
-							<p class="modal-app-description"></p>
-						</div>
-					</div>
-					<div class="row">
-						<div class="col-12">
-							<button type="button" class="btn btn-block accent-bg modal-install-btn" style="background:#00ff88;color:#000;font-weight:800;border:none;padding:12px;border-radius:8px;cursor:pointer;">Install</button>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-
-	<script src="js/jquery-2.1.4.min.js"></script>
-	<script src="js/search.js"></script>
-	<script src="js/locker.js"></script>
-	<script src="js/main.js"></script>
+	{ORIG_MODAL_SCRIPTS_HTML}
 </body>
 </html>
 """
@@ -593,8 +553,15 @@ def generate_product_page(p, all_products):
 	<meta name="twitter:title" content="{html.escape(title)} - Download Free Mod | AppSafe">
 	<meta name="twitter:description" content="{meta_desc}">
 	<meta name="twitter:image" content="{SITE_URL}/{icon}">
-	<link rel="icon" type="image/x-icon" href="../favicon.ico">
-	<link rel="stylesheet" href="../css/bootstrap-grid.min.css">
+	<link rel="icon" type="image/ico" href="../img/favicon.ico">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;700;900&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+	<link rel="stylesheet" href="../css/bootstrap.min.css">
+	<link rel="stylesheet" href="../css/animate.css">
+	<link rel="stylesheet" href="../css/magnific-popup.css">
 	<link rel="stylesheet" href="../css/style.css">
 	<link rel="stylesheet" href="../css/locker.css">
 	<script type="application/ld+json">
@@ -764,6 +731,8 @@ for trust_fn in ["about.html", "contact.html", "privacy.html", "terms.html"]:
             tc = f.read()
         tc = tc.replace("https://appsafe.club/", f"{SITE_URL}/")
         tc = tc.replace("https://appsafe.club", SITE_URL)
+        tc = tc.replace("https://appsafe.comee.online/", f"{SITE_URL}/")
+        tc = tc.replace("https://appsafe.comee.online", SITE_URL)
         # Clean up any residual links to deleted copied homepages
         tc = re.sub(r'<a href="[^"]*mod-apk[^"]*"[^>]*>.*?</a>\s*&bull;\s*', '', tc)
         tc = re.sub(r'<a href="appsafe-[^"]*"[^>]*>.*?</a>\s*&bull;\s*', '', tc)
